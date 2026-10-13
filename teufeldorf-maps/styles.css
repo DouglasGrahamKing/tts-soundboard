@@ -101,6 +101,8 @@ main { display: grid; grid-template-columns: minmax(620px, 1fr) minmax(360px, 48
 .void-shape { fill: #111617; stroke: #7a7161; stroke-width: .2; }
 .gm-shape { fill: rgba(145,33,29,.25); stroke: #e15b51; stroke-width: .2; stroke-dasharray: .55 .35; }
 .feature { cursor: pointer; }
+.battle-map .feature:focus, .battle-map .feature:focus-visible { outline: none !important; }
+.feature:focus-visible .selectable { stroke: #f4d477; stroke-width: .34; filter: drop-shadow(0 0 .5px #f4d477); }
 .feature:hover .selectable, .feature.selected .selectable { stroke: #f4d477; stroke-width: .34; filter: drop-shadow(0 0 .5px #f4d477); }
 .map-label { fill: #f7f0df; paint-order: stroke; stroke: #121412; stroke-width: .32; stroke-linejoin: round; font: 700 1.05px "DM Mono", monospace; text-anchor: middle; pointer-events: none; }
 .map-label.small { font-size: .78px; }

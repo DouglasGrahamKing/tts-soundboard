@@ -15,9 +15,9 @@ const gm = (id, x, y, w, h, name, note, options = {}) => ({ id, type: "gm", x, y
 const maps = [
   {
     id: "teufeldorf",
-    tab: "1. Teufeldorf",
-    title: "Teufeldorf: The Bellward",
-    kind: "Settlement evacuation map",
+    tab: "1. Bellward Roofs",
+    title: "Teufeldorf: Bellward Roofs",
+    kind: "Settlement rooftop evacuation map",
     purpose: "The inhabited heart of Teufeldorf, built vertically above streets surrendered to the Mist. Use it for first contact, the Hospice rescue route, the Return Roll evacuation, and Red Lukas's attempt to seize the mirror road.",
     tactical: [
       "Rooftops and upper floors are the safe movement layer; streets become dangerous after the Deep Bell.",
@@ -89,8 +89,117 @@ const maps = [
     ]
   },
   {
+    id: "teufeldorf-ground",
+    tab: "2. Bellward Ground",
+    title: "Teufeldorf: Bellward Ground Floor",
+    kind: "Mist-level settlement map",
+    purpose: "The abandoned streets and lower interiors directly beneath the Bellward roofs. This layer aligns square-for-square with the rooftop map and supports falls, rescue descents, Mist-predator hunts, street barricades, and movement beneath the bridges.",
+    tactical: [
+      "Every major building footprint, stair, bridge, and cable aligns with the Bellward Roofs map.",
+      "Dashed cables and wooden spans are overhead; creatures on the ground can pass beneath them unless climbing or falling changes elevation.",
+      "After the Deep Bell, exposed streets and unsealed rooms become lightly obscured by Mist.",
+      "Barricaded stairs are the principal transitions to the inhabited roof layer; collapsed cellars create predator routes."
+    ],
+    states: [
+      "Day: thin Mist, salvage parties may enter in clipped pairs.",
+      "Deep Bell: roads become lightly obscured and Mist pockets become heavily obscured.",
+      "Predator hunt: enable GM overlays for nests, drains, and ambush passages.",
+      "Merry Dead assault: undead use streets to reach anchor stairs and attack bridges from below."
+    ],
+    palette: ["#202c2b", "#454943", "#625d52", "#735238", "#a1844d", "#812e2b"],
+    features: [
+      zone("ground-mist-west", 0, 0, 5, 64, "Western Mist", "The street edge dissolves into the Mist beyond the mapped block.", "mist"),
+      zone("ground-mist-east", 32, 0, 4, 64, "Eastern Mist", "Collapsed alleys vanish into the Mist toward the Archive district.", "mist"),
+      zone("ground-main-street", 14, 0, 8, 64, "The Drowned Street", "Cobbles, open drains, and knee-deep Mist after the Deep Bell.", "road", { key: 1 }),
+      zone("ground-market-square", 9, 25, 18, 13, "Market Underway", "Street-level arcade beneath the Wound Market canopy.", "yard"),
+
+      building("ground-bell-tower", 23, 3, 8, 11, "Bell Tower Ground Floor", "Stone base beneath the Deep Bell and its counterweights.", { key: 2 }),
+      room("bell-weight-well", 24, 4, 3, 5, "Bell Weight Well", "A deep shaft where the bell counterweight descends.", "secure"),
+      room("bell-guardroom", 27.5, 4, 2.5, 5, "Bell Guardroom", "Route cards, shutter keys, and an exterior murder slit.", "ward"),
+      stairs("ground-bell-stairs", 27.5, 9, 2, 4, "Bell Tower Stair", "Matches the stair reaching the roof signal platform.", { key: 3 }),
+      object("bell-counterweight", 24.7, 5.5, "Bell Counterweight", "Cutting its chain disables the Deep Bell and drops a heavy iron weight.", "object", { w: 1.4, h: 2 }),
+
+      building("ground-north-tenement", 5, 5, 9, 15, "North Tenement Ground Floor", "Abandoned homes beneath the occupied survivor roofs.", { key: 4 }),
+      room("tenement-kitchen", 6, 6, 3, 6, "Abandoned Kitchen", "Rotten table, cold stove, and claw marks around the flue.", "ward"),
+      room("tenement-parlor", 9.5, 6, 3.5, 6, "Shuttered Parlor", "Furniture piled against the street-facing windows.", "ward"),
+      room("tenement-bedrooms", 6, 12.5, 4, 6, "Lost Bedrooms", "Four cramped rooms with safety lines still tied to bed frames.", "ward"),
+      room("tenement-entry", 10.5, 12.5, 2.5, 6, "Barricaded Entry", "The street door opens inward behind a heavy cabinet.", "secure"),
+      stairs("north-roof-stair", 11, 16, 1.5, 2, "North Roof Stair", "Locked hatch to the Lantern Children's loft.", { key: 5 }),
+      object("north-stove", 7, 8, "Cold Iron Stove", "The flue reaches the occupied roof and can carry sound.", "object", { w: 1.2, h: 1.2 }),
+
+      building("ground-east-tenement", 20, 16, 11, 8, "East Tenement Ground Floor", "Flooded shop rooms beneath the common roof hall.", { key: 6 }),
+      room("east-shop", 21, 17, 5, 5.5, "Flooded Chandler Shop", "Broken lanterns and ankle-deep black water.", "ward"),
+      room("east-store", 26.5, 17, 3.5, 5.5, "Lamp-Oil Store", "Three intact oil jars remain behind a swollen door.", "secure"),
+      stairs("east-roof-stair", 28.5, 19, 1.2, 3, "East Roof Stair", "Barricaded stair matching the occupied tenement above.", { key: 7 }),
+      object("east-cistern-drain", 23, 20, "Floor Drain", "Mist predators can flatten through this drain.", "water", { w: 1.2, h: 1.2 }),
+
+      building("ground-ash-house", 5, 23, 6.5, 9, "Ash House Ground Floor", "Cremation chamber, corpse receiving door, and ash bins.", { key: 8, ruin: true }),
+      room("ground-crematory", 6, 24, 4.5, 5, "Crematory", "Brick furnace with enough heat to repel Mist predators.", "secure"),
+      room("ash-receiving", 6, 29.2, 4.5, 1.8, "Corpse Receiving", "Low exterior door and two iron handcarts.", "ward"),
+      object("crematory-furnace", 7, 25.5, "Crematory Furnace", "Can flood the room with bright fire if fed oil.", "fire", { w: 2.2, h: 1.8 }),
+      object("ash-cart", 8.2, 29.5, "Iron Corpse Cart", "Heavy wheeled cover that can block the receiving door.", "object", { w: 1.8, h: 1 }),
+
+      building("ground-market", 9, 26, 18, 11, "Wound Market Ground Arcade", "Shuttered storerooms and a central lane beneath the roof market.", { key: 9 }),
+      room("market-west-store", 10, 27, 5, 4, "Oil Store", "Lamp oil, colored glass, and fire risk.", "secure"),
+      room("market-east-store", 21, 27, 5, 4, "Rope Store", "Damaged harnesses and salvage hooks.", "ward"),
+      room("market-cellar-shop", 10, 32, 5, 4, "Closed Provisioner", "Food stores spoiled except for sealed salt jars.", "ward"),
+      room("market-witness-room", 21, 32, 5, 4, "Old Witness Room", "Soundproof booth used for private promises.", "secure"),
+      zone("market-lane", 15, 27, 6, 9, "Covered Market Lane", "Open passage through the arcade at street level.", "road"),
+      object("market-ground-cart", 16.5, 31, "Abandoned Handcart", "Provides half cover and blocks two squares when overturned.", "object", { w: 3, h: 1.4 }),
+      object("market-ground-well", 18, 34, "Covered Well", "The lid is chained against things climbing from below.", "water", { w: 1.6, h: 1.6 }),
+
+      building("ground-east-ruin", 27, 25, 5, 11, "Collapsed Counting House", "Same unstable shell visible from the roof layer.", { key: 10, ruin: true }),
+      room("counting-vault", 28, 26, 3, 4, "Counting Vault", "A jammed iron safe and ledgers reduced to pulp.", "secure"),
+      rubble("ground-east-rubble", 27.5, 30, 4, 6, "Counting House Collapse", "Difficult terrain with a crawlspace into the drain network."),
+
+      building("ground-cablewarden", 4.5, 35, 9.5, 12, "Cablewarden Ground Workshop", "Lower forge, anchor stores, and Mara Vey's barricaded stair.", { key: 11 }),
+      room("ground-anchor-forge", 5.5, 36, 4, 5, "Working Forge", "The only routinely occupied ground-floor room by day.", "secure"),
+      room("anchor-store", 9.8, 36, 3.2, 5, "Anchor Store", "Iron spikes, wall eyes, and bridge bolts.", "ward"),
+      room("workshop-cellar", 5.5, 41.5, 5, 4, "Cable Cellar", "Heavy rope kept dry in hanging tarred bundles.", "ward"),
+      stairs("workshop-roof-stair", 11, 42, 1.5, 3.5, "Workshop Roof Stair", "Locked stair beneath the rooftop Rope Store.", { key: 12 }),
+      object("ground-forge-fire", 7, 38, "Anchor Forge Fire", "Usually banked; can provide a bright refuge.", "fire", { w: 1.5, h: 1.5 }),
+      object("anchor-crates", 7, 43, "Anchor Crates", "Dense iron fittings provide half cover.", "object", { w: 3, h: 1.5 }),
+
+      building("ground-hospice-station", 23, 39, 9, 10, "Hospice Station Ground Floor", "Counterweight room beneath the rescue platform.", { key: 13 }),
+      room("station-weight-room", 24, 40, 4, 5, "Cable Weight Room", "Suspended stone weights can be released as a trap.", "secure"),
+      room("station-shelter", 28.5, 40, 2.5, 5, "Line Crew Shelter", "Four bunks and a sealed signal locker.", "ward"),
+      stairs("station-roof-stair", 29, 45, 1.5, 2.5, "Station Roof Stair", "Connects directly to the Rescue Platform.", { key: 14 }),
+      object("station-weights", 25, 42, "Cable Counterweights", "Three suspended blocks occupying a vertical shaft.", "object", { w: 2, h: 2 }),
+
+      building("ground-dye-ruin", 5, 48, 7, 4, "Broken Dye House", "Roofless shell with stained vats and a hidden culvert.", { ruin: true }),
+      object("dye-vat", 7, 49, "Black Dye Vat", "Opaque stagnant liquid conceals a drain grate.", "water", { w: 2, h: 1.5 }),
+
+      building("ground-return-house", 7, 51, 22, 11, "House of Returning Knives Ground Floor", "Decontamination rooms, furnaces, cells, and stairs beneath the mirror chamber.", { key: 15 }),
+      room("return-cleansing", 8, 52, 6, 8, "Weapon Cleansing", "Salt troughs, acid basin, and numbered racks.", "secure"),
+      room("return-cells", 14.5, 52, 6, 8, "Compromised Operative Cells", "Three barred cells for assassins who returned altered.", "secure"),
+      room("return-furnace", 21, 52, 6.5, 4, "Disposal Furnace", "Large enough for clothing, weapons, or a body.", "secure"),
+      room("return-records", 21, 56.5, 6.5, 3.5, "Receiving Records", "Rotting report forms and an empty Writ stand.", "archive"),
+      stairs("return-mirror-stair", 17, 57, 2, 3, "Mirror Chamber Stair", "Rises to the Wachterhaus mirror chamber on the roof map.", { key: 16 }),
+      object("cleansing-basin", 10, 55, "Silver Cleansing Basin", "Tarnished basin etched with contract-verification marks.", "water", { w: 2.5, h: 1.5 }),
+      object("return-ground-furnace", 23, 53.2, "Disposal Fire", "Dormant but still connected to an oil reservoir.", "fire", { w: 2, h: 1.5 }),
+
+      bridge("overhead-north-bridge", 13.5, 9, 10, 2, "Overhead North Roof Bridge", "Ten feet overhead; matches the roof-layer bridge.", 0),
+      bridge("overhead-east-bridge", 24, 22.5, 2, 4, "Overhead Tenement Bridge", "Passable below; provides cover from attacks above.", 0),
+      bridge("overhead-workshop-bridge", 12.5, 43, 11, 1.5, "Overhead Cablewarden Walk", "Fifteen feet overhead between workshop and station.", 0),
+      bridge("overhead-return-bridge", 12, 49, 12, 1.5, "Overhead Return House Walk", "Evacuation route visible above the street.", 4),
+      cable("overhead-hospice-line", 27.5, 39, 28, 0, "Overhead Severed Hospice Line", "Dangling cable ends can be climbed."),
+      cable("ground-black-line", 30, 55, 36, 45, "Black Line Anchor", "The concealed Archive line leaves from the upper station."),
+      cable("overhead-west-guide", 6, 18, 5, 46, "Overhead Western Guide Cable", "Safety line above the western alley."),
+
+      rubble("street-sinkhole", 15, 18, 6, 5, "Sunken Street and Cellar Roofs", "Collapsing slabs connect several lower buildings.", { key: 17 }),
+      object("street-brazier", 17, 39, "Dead Street Brazier", "Can be relit with one flask of oil.", "fire", { w: 1.5, h: 1.5 }),
+      object("drain-grate", 19, 12, "Main Drain Grate", "Bent upward from below; a Small creature can squeeze through.", "water", { w: 1.5, h: 1.5 }),
+
+      gm("ground-predator-nest", 15, 18, 6, 5, "Mist Predator Brood", "Three predators sleep beneath the broken cellar roofs.", { key: "G1" }),
+      gm("ground-drain-route", 17, 11, 5, 25, "Predator Drain Route", "Predators can move between marked drains without crossing open streets.", { key: "G2" }),
+      gm("ground-lukas-street", 14, 38, 8, 18, "Merry Dead Street Advance", "Undead move north from the Return House toward the Hospice Station.", { key: "G3" }),
+      gm("ground-anchor-sappers", 9, 39, 18, 7, "Bridge Sapper Zone", "Merry Dead attack the overhead Cablewarden Walk from below.", { key: "G4" }),
+      gm("ground-return-ambush", 8, 51, 20, 10, "Return House Ambush", "Red Lukas waits below while evacuees queue on the roof walk.", { key: "G5" })
+    ]
+  },
+  {
     id: "hospice",
-    tab: "2. Hospice",
+    tab: "3. Hospice",
     title: "Hospice of the Three Hundred Wounds",
     kind: "Rescue and siege map",
     purpose: "An isolated neutral hospice whose severed bridge traps patients, healers, and the winch needed to restore the Black Line. The party must hold the complex while litters cross the rebuilt route.",
@@ -162,7 +271,7 @@ const maps = [
   },
   {
     id: "archive",
-    tab: "3. Archive",
+    tab: "4. Archive",
     title: "The Ba'al Verzi Archive",
     kind: "Investigation, negotiation, and heist map",
     purpose: "A fortified contract repository suspended over record wells. The party reports Severin's failure, bargains with the Red Registrar, discovers the carrier doctrine, and may follow Godfrey into restricted dagger records.",
