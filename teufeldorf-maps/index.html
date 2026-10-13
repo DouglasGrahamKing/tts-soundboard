@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Teufeldorf Mirror Road Maps</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <p class="eyebrow">The Teufeldorf Mirror Road</p>
+      <h1>Teufeldorf Tactical Maps</h1>
+    </div>
+    <div class="controls" aria-label="Map display controls">
+      <label><input id="gridToggle" type="checkbox" checked> Grid</label>
+      <label><input id="labelToggle" type="checkbox"> Labels</label>
+      <label><input id="gmToggle" type="checkbox"> GM overlays</label>
+      <label class="zoom-control">Zoom <input id="zoomRange" type="range" min="55" max="160" value="85"></label>
+      <button id="printMap" type="button">Print map</button>
+    </div>
+  </header>
+
+  <nav id="mapTabs" class="map-tabs" aria-label="Teufeldorf maps"></nav>
+
+  <main>
+    <section class="map-panel">
+      <header class="map-heading">
+        <div>
+          <p id="mapKind" class="eyebrow"></p>
+          <h2 id="mapTitle"></h2>
+        </div>
+        <div class="map-meta">
+          <span>36 × 64 squares</span>
+          <span>5 feet per square</span>
+        </div>
+      </header>
+      <div id="mapViewport" class="map-viewport">
+        <svg id="battleMap" class="battle-map show-grid" viewBox="0 0 36 64" role="img" aria-label="Top-down tactical map"></svg>
+      </div>
+      <footer class="map-footer">
+        <span><i class="legend-chip building"></i>Building</span>
+        <span><i class="legend-chip room"></i>Interior</span>
+        <span><i class="legend-chip bridge"></i>Bridge / walkway</span>
+        <span><i class="legend-chip object"></i>Object</span>
+        <span><i class="legend-chip hazard"></i>Hazard</span>
+        <span><i class="legend-chip gm"></i>GM overlay</span>
+      </footer>
+    </section>
+
+    <aside class="brief-panel">
+      <p class="eyebrow">Encounter map brief</p>
+      <h2 id="briefTitle"></h2>
+
+      <section>
+        <h3>Selected Feature</h3>
+        <div id="featureInspector" class="feature-inspector">
+          <strong>Select a feature</strong>
+          <p>Click a building, room, bridge, object, or GM overlay on the map.</p>
+        </div>
+      </section>
+
+      <section>
+        <h3>Purpose</h3>
+        <p id="purposeText"></p>
+      </section>
+
+      <section>
+        <h3>Keyed Locations</h3>
+        <ol id="locationList" class="location-list"></ol>
+      </section>
+
+      <section>
+        <h3>Tactical Use</h3>
+        <ul id="tacticalList"></ul>
+      </section>
+
+      <section>
+        <h3>Map States</h3>
+        <ul id="stateList"></ul>
+      </section>
+
+      <section>
+        <h3>Palette</h3>
+        <div id="palette" class="palette"></div>
+      </section>
+    </aside>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

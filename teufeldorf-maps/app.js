@@ -1,0 +1,526 @@
+const svgNS = "http://www.w3.org/2000/svg";
+
+const zone = (id, x, y, w, h, name, note, variant = "road", options = {}) => ({ id, type: "zone", x, y, w, h, name, note, variant, ...options });
+const building = (id, x, y, w, h, name, note, options = {}) => ({ id, type: "building", x, y, w, h, name, note, ...options });
+const room = (id, x, y, w, h, name, note, variant = "ward", options = {}) => ({ id, type: "room", x, y, w, h, name, note, variant, ...options });
+const bridge = (id, x, y, w, h, name, note, angle = 0, options = {}) => ({ id, type: "bridge", x, y, w, h, name, note, angle, ...options });
+const cable = (id, x1, y1, x2, y2, name, note, options = {}) => ({ id, type: "cable", x1, y1, x2, y2, name, note, ...options });
+const wall = (id, x1, y1, x2, y2, name, note, options = {}) => ({ id, type: "wall", x1, y1, x2, y2, name, note, ...options });
+const object = (id, x, y, name, note, kind = "object", options = {}) => ({ id, type: "object", x, y, w: options.w ?? 1, h: options.h ?? 1, name, note, kind, ...options });
+const rubble = (id, x, y, w, h, name, note, options = {}) => ({ id, type: "rubble", x, y, w, h, name, note, ...options });
+const stairs = (id, x, y, w, h, name, note, options = {}) => ({ id, type: "stairs", x, y, w, h, name, note, ...options });
+const portal = (id, x, y, w, h, name, note, options = {}) => ({ id, type: "portal", x, y, w, h, name, note, ...options });
+const gm = (id, x, y, w, h, name, note, options = {}) => ({ id, type: "gm", x, y, w, h, name, note, gm: true, ...options });
+
+const maps = [
+  {
+    id: "teufeldorf",
+    tab: "1. Teufeldorf",
+    title: "Teufeldorf: The Bellward",
+    kind: "Settlement evacuation map",
+    purpose: "The inhabited heart of Teufeldorf, built vertically above streets surrendered to the Mist. Use it for first contact, the Hospice rescue route, the Return Roll evacuation, and Red Lukas's attempt to seize the mirror road.",
+    tactical: [
+      "Rooftops and upper floors are the safe movement layer; streets become dangerous after the Deep Bell.",
+      "Wooden bridges provide ordinary movement. Dashed cable lines support clipped travel, baskets, and zip-line movement.",
+      "The House of Returning Knives is the party's arrival point and the final evacuation gate.",
+      "Red Lukas attacks infrastructure: bell tower, cable winches, bridge anchors, and the mirror approach."
+    ],
+    states: [
+      "Day: market open, occupied roofs lit, all intact bridges usable.",
+      "Deep Bell: lower streets fill with Mist; only lantern-coded routes are reliable.",
+      "Evacuation: Return Roll queues occupy the south road and mirror house.",
+      "Merry Dead assault: enable GM overlays for breach points and cut-line targets."
+    ],
+    palette: ["#263331", "#575349", "#81745d", "#805936", "#c3a15b", "#8f302d"],
+    features: [
+      zone("mist-west", 0, 0, 5, 64, "Western Mist", "Buildings beyond this bank appear and disappear between bell strokes.", "mist"),
+      zone("mist-east", 32, 0, 4, 64, "Eastern Mist", "The Archive and other districts lie beyond reliable sight.", "mist"),
+      zone("main-street", 14, 0, 8, 64, "The Drowned Street", "A cobbled north-south street used by day and abandoned after the Deep Bell.", "road"),
+      zone("market-square", 9, 25, 18, 13, "Wound Market Square", "Open trading and muster space beneath the roof routes.", "yard"),
+      building("bell-tower", 23, 3, 8, 11, "Bell Tower", "Controls the Deep Bell, route warnings, and district lantern code.", { key: 1 }),
+      room("bell-room", 24, 4, 6, 5, "Bell Chamber", "Ropes, signal cards, and the heavy Deep Bell.", "secure"),
+      stairs("bell-stairs", 27.5, 9, 2, 4, "Tower Stair", "Steep stair to the roof signal platform."),
+      object("deep-bell", 26.5, 6.2, "The Deep Bell", "Its note closes doors, darkens lower lanterns, and ends ordinary street travel.", "light", { w: 1.5, h: 1.5 }),
+      building("north-roofs", 5, 5, 9, 15, "North Survivor Roofs", "Canvas shelters, rain catchers, and sleeping lofts above abandoned lower floors.", { key: 2 }),
+      room("north-loft-a", 6, 6, 7, 5, "Family Loft", "Four households share cooking space and roof access."),
+      room("north-loft-b", 6, 12, 7, 6, "Lantern Children's Loft", "Signal paint, spare lantern shutters, and narrow crawl routes."),
+      building("east-tenement", 20, 16, 11, 8, "East Tenement", "Occupied upper floor with a barricaded Mist-level entrance.", { key: 3 }),
+      room("east-common", 21, 17, 9, 5.5, "Common Roof Hall", "Communal meals, witness meetings, and paired-travel assignments."),
+      building("cablewarden", 4.5, 35, 9.5, 12, "Cablewarden Workshop", "Mara Vey's workshop, anchor forge, and emergency rope store.", { key: 4 }),
+      room("forge", 5.5, 36, 4, 5, "Anchor Forge", "Cold forge, hook molds, and repair benches.", "secure"),
+      room("rope-store", 9.8, 36, 3.2, 9.5, "Rope Store", "Coils, harnesses, hooks, and two emergency basket lines.", "ward"),
+      object("workshop-winch", 7, 43, "Heavy Winch", "Can tension one severed bridge or haul a litter basket.", "object", { w: 2, h: 2 }),
+      building("wound-market", 9, 26, 18, 11, "The Wound Market", "Covered stalls trade oil, rope, food, witness services, and recovered objects.", { key: 5 }),
+      room("market-canopy", 10, 27, 16, 9, "Market Canopy", "Open-sided roof; difficult terrain when stalls are occupied.", "ward"),
+      object("market-table-1", 12, 29, "Oil and Lantern Stall", "Colored shutters, lamp oil, and wick bundles.", "object", { w: 3, h: 1 }),
+      object("market-table-2", 19, 29, "Rope and Hook Stall", "Harness clips, short safety lines, and grapnels.", "object", { w: 4, h: 1 }),
+      object("market-fire", 17, 34, "Witness Fire", "Public promises are spoken before this communal brazier.", "fire", { w: 1.5, h: 1.5 }),
+      building("hospice-station", 23, 39, 9, 10, "Hospice Line Station", "Southern anchor for the severed route to the Hospice.", { key: 6 }),
+      room("station-platform", 24, 40, 7, 5, "Rescue Platform", "Litter hooks, signal flags, and the empty main cable drum.", "secure"),
+      object("empty-drum", 27, 46, "Empty Cable Drum", "The replacement line cannot be cast until the Hospice winch is recovered.", "object", { w: 2, h: 2 }),
+      building("return-house", 7, 51, 22, 11, "House of Returning Knives", "Abandoned Ba'al Verzi receiving station and endpoint of the Wachterhaus mirror.", { key: 7 }),
+      room("arrival-chamber", 10, 54, 10, 6, "Arrival Chamber", "The restored mirror opens here. Returning companies are recorded in its glass.", "secure"),
+      room("inspection-room", 21, 53, 6, 7, "Inspection Room", "Old weapon racks, cleansing basin, and contract-verification seals.", "archive"),
+      portal("return-mirror", 13, 58, 5, 1.2, "Wachterhaus Mirror", "One-way arrival gate until the Archive accepts failure and issues the Return Roll.", { key: 8 }),
+      object("return-bell", 24, 56, "Dead Archive Bell", "Once summoned Archive transport. Its cable has been severed.", "light", { w: 1.2, h: 1.2 }),
+      building("ash-house", 5, 23, 6.5, 9, "Ash House", "Cremation shelter and storage for objects believed to attract the Mist.", { key: 9, ruin: true }),
+      room("ash-pit", 6, 25, 4.5, 5.5, "Ash Pit", "Hot ash, bone hooks, and covered iron bins.", "secure"),
+      object("ash-fire", 7.5, 28, "Cremation Fire", "Bright enough to repel some Mist predators.", "fire", { w: 1.5, h: 1.5 }),
+      building("east-ruin", 27, 25, 5, 11, "Collapsed Counting House", "Unstable shell containing a hidden approach to the market.", { key: 10, ruin: true }),
+      rubble("east-rubble", 27.5, 30, 4, 6, "Counting House Rubble", "Difficult terrain with one crawl passage beneath."),
+      building("southwest-ruin", 5, 48, 7, 4, "Broken Dye House", "Roofless ruin used as an evacuation queue shelter.", { ruin: true }),
+      bridge("bridge-north", 13.5, 9, 10, 2, "North Roof Bridge", "Primary bridge between survivor roofs and Bell Tower.", 0, { key: 11 }),
+      bridge("bridge-east", 24, 22.5, 2, 4, "East Tenement Drop Bridge", "Can be raised from the tenement roof.", 0),
+      bridge("bridge-market-west", 11, 32, 5, 1.5, "Market West Walk", "Low plank route above the Ash House lane.", -8),
+      bridge("bridge-market-east", 21, 35, 6, 1.5, "Market East Walk", "Connects market canopy to the ruined counting house.", 8),
+      bridge("bridge-workshop", 12.5, 43, 11, 1.5, "Cablewarden Walk", "Main protected route between workshop and Hospice Line Station.", 0, { key: 12 }),
+      bridge("bridge-return", 12, 49, 12, 1.5, "Return House Walk", "Final elevated approach used by evacuation litters.", 4),
+      cable("hospice-line", 27.5, 39, 28, 0, "Severed Hospice Line", "The cable once continued north to the isolated Hospice.", { key: 13 }),
+      cable("black-line", 30, 55, 36, 45, "Black Line to the Archive", "Concealed route restored after the Hospice winch is recovered.", { key: 14 }),
+      cable("west-guide", 6, 18, 5, 46, "Western Guide Cable", "Continuous hand line between occupied western roofs."),
+      object("lantern-north", 15, 7, "Green Route Lantern", "Green means the North Roof Bridge is safe.", "light"),
+      object("lantern-market", 15, 39, "Amber Route Lantern", "Amber means paired travel and clipped lines required.", "light"),
+      object("water-cistern", 22, 29, "Rain Cistern", "Three days of potable water for the Bellward.", "water", { w: 2, h: 2 }),
+      rubble("street-collapse", 15, 18, 6, 5, "Sunken Street", "Collapsed cellar roofs create concealed predator routes."),
+      gm("lukas-entry", 0.5, 15, 5, 8, "Merry Dead Entry", "Red Lukas's riders reach the Bellward through this Mist bank.", { key: "G1" }),
+      gm("predator-nest", 15, 18, 6, 5, "Mist Predator Nest", "Eyeless predators flatten into the sunken street.", { key: "G2" }),
+      gm("cut-target", 23, 42, 9, 4, "Line-Cutting Objective", "Merry Dead attempt to seize the station and cut the rescue line.", { key: "G3" }),
+      gm("bridgehead", 9, 53, 18, 8, "Red Lukas Bridgehead", "If the assault clock fills, Lukas occupies the Return House.", { key: "G4" })
+    ]
+  },
+  {
+    id: "hospice",
+    tab: "2. Hospice",
+    title: "Hospice of the Three Hundred Wounds",
+    kind: "Rescue and siege map",
+    purpose: "An isolated neutral hospice whose severed bridge traps patients, healers, and the winch needed to restore the Black Line. The party must hold the complex while litters cross the rebuilt route.",
+    tactical: [
+      "The complex is an upper-floor compound surrounding an open treatment courtyard.",
+      "Patients move slowly and require litters, basket lines, or two attendants.",
+      "The southern Rescue Bridge is the only mass-evacuation route; the western Mercy Cable can move one person at a time.",
+      "Merry Dead attack the anchor towers while Mist predators enter through the abandoned ground-floor stairs."
+    ],
+    states: [
+      "Neutral ground: doors open, treatment courtyard active, weapons peace-bound.",
+      "Isolation: south bridge severed, patients consolidated into wards.",
+      "Rescue: replacement line tensioned, litters move south in waves.",
+      "Siege: enable GM overlays for roof breaches, predator stairs, and Lukas's cut team."
+    ],
+    palette: ["#263331", "#665f52", "#8f846e", "#a58b55", "#d7d0bd", "#813531"],
+    features: [
+      zone("hospice-mist-west", 0, 0, 4, 64, "Western Mist", "The Mercy Cable vanishes into this bank.", "mist"),
+      zone("hospice-mist-east", 32, 0, 4, 64, "Eastern Mist", "Ground-floor doors here have been nailed shut.", "mist"),
+      zone("courtyard", 12, 23, 12, 17, "Treatment Courtyard", "Open-air triage court protected by surrounding upper floors.", "yard", { key: 1 }),
+      building("north-ward", 6, 5, 24, 15, "North Ward", "Long-term patients, children, and the bell shrine.", { key: 2 }),
+      room("children-ward", 7, 6, 10, 7, "Children's Ward", "Eight narrow beds, toy shelf, and roof escape hatch.", "ward"),
+      room("quiet-ward", 18, 6, 11, 7, "Quiet Ward", "Patients who cannot tolerate bells or bright light.", "ward"),
+      room("bell-shrine", 7, 14, 8, 5, "Shrine of Three Hundred Wounds", "Neutral-law shrine with the Hospice's witness bell.", "secure"),
+      room("north-store", 16, 14, 13, 5, "Blankets and Winter Store", "Canvas, blankets, splints, and preserved food."),
+      object("witness-bell", 10, 16, "Witness Bell", "Rung when sanctuary is invoked or broken.", "light", { w: 1.5, h: 1.5 }),
+      building("west-wing", 4, 21, 8, 27, "Surgical Wing", "Surgery, pharmacy, and the Hospice keeper's rooms.", { key: 3 }),
+      room("surgery", 5, 22, 6, 8, "Surgery", "Stone table, instrument cabinets, and bright consecrated lamps.", "secure"),
+      room("pharmacy", 5, 31, 6, 7, "Pharmacy", "Medicines, poisons, lamp oil, and locked narcotics.", "archive"),
+      room("keeper-room", 5, 39, 6, 8, "Keeper's Room", "Brother Halvek's records and sanctuary seals.", "ward"),
+      object("surgery-table", 7, 25, "Surgery Table", "Heavy stone table; provides half cover.", "medical", { w: 2.5, h: 1.2 }),
+      object("medicine-cabinet", 6, 34, "Medicine Cabinet", "Locked supplies sufficient for one mass-casualty treatment.", "medical", { w: 1, h: 2 }),
+      building("east-wing", 24, 21, 8, 27, "Recovery Wing", "Ambulatory ward, kitchen, cistern, and mortuary.", { key: 4 }),
+      room("recovery-ward", 25, 22, 6, 9, "Recovery Ward", "Twelve beds; most occupants can cross with assistance.", "ward"),
+      room("kitchen", 25, 32, 6, 7, "Hospice Kitchen", "Hearth, food stores, and boiling water.", "ward"),
+      room("mortuary", 25, 40, 6, 7, "Mortuary", "Six slate tables and an exterior ash chute.", "secure"),
+      object("kitchen-fire", 27, 35, "Kitchen Hearth", "Bright fire that Mist predators avoid.", "fire", { w: 2, h: 1.5 }),
+      object("east-cistern", 27, 28, "Recovery Cistern", "Clean rainwater; can be overturned to make slick terrain.", "water", { w: 1.8, h: 1.8 }),
+      building("south-loft", 7, 42, 22, 13, "Cable and Litter Loft", "Rescue gear, heavy winch, and southern departure platform.", { key: 5 }),
+      room("litter-store", 8, 43, 9, 7, "Litter Store", "Twelve folding litters and four suspended patient baskets.", "ward"),
+      room("winch-room", 18, 43, 10, 7, "Main Winch Room", "The cable drum needed for both Hospice rescue and Black Line restoration.", "secure"),
+      room("departure-platform", 10, 51, 16, 3, "Rescue Platform", "Patients are clipped into litter lines here.", "secure"),
+      object("main-winch", 21, 46, "Hospice Main Winch", "Must be preserved and evacuated to restore the Black Line.", "object", { w: 3, h: 2.5 }),
+      object("litter-rack", 11, 46, "Litter Rack", "Four litters can be prepared simultaneously.", "medical", { w: 4, h: 1.5 }),
+      building("northwest-tower", 4, 4, 4, 10, "Mercy Anchor Tower", "Western emergency cable and lookout post.", { key: 6 }),
+      building("northeast-tower", 28, 4, 4, 10, "Lantern Anchor Tower", "Controls the northern warning lanterns.", { key: 7 }),
+      building("southwest-tower", 4, 48, 5, 9, "Southwest Anchor", "One end of the replacement Rescue Bridge.", { key: 8 }),
+      building("southeast-tower", 27, 48, 5, 9, "Southeast Anchor", "Counterweight and braking station.", { key: 9 }),
+      bridge("north-gallery", 8, 18.5, 20, 1.5, "North Gallery Bridge", "Covered bridge overlooking the treatment court.", 0),
+      bridge("west-gallery", 10.5, 20, 1.5, 23, "West Ward Walk", "Narrow upper-floor gallery; litters turn slowly here.", 0),
+      bridge("east-gallery", 24, 20, 1.5, 23, "East Ward Walk", "Narrow upper-floor gallery with two defensible doors.", 0),
+      bridge("south-gallery", 9, 40, 18, 1.5, "South Gallery Bridge", "Connects both wings to the litter loft.", 0),
+      bridge("rescue-bridge", 12, 55, 12, 2.5, "Severed Rescue Bridge", "The replacement span must be thrown south toward the Bellward.", 0, { key: 10 }),
+      cable("rescue-line", 18, 55, 18, 64, "Replacement Rescue Line", "Carries suspended litters toward the Bellward.", { key: 11 }),
+      cable("mercy-cable", 4, 11, 0, 20, "Mercy Cable", "One-person emergency line into the western Mist.", { key: 12 }),
+      cable("lantern-cable", 32, 11, 36, 20, "Lantern Cable", "Signal-only cable; not rated for patient baskets."),
+      stairs("west-ground-stair", 5, 42, 2, 5, "Sealed Ground Stair", "Mist-level access blocked by furniture and sanctuary seals."),
+      stairs("east-ground-stair", 29, 42, 2, 5, "Mortuary Stair", "Ash chute and ground-level corpse door."),
+      object("courtyard-lamp-1", 14, 26, "Consecrated Lamp", "Creates a 10-foot bright-light refuge.", "light"),
+      object("courtyard-lamp-2", 21, 35, "Consecrated Lamp", "Creates a 10-foot bright-light refuge.", "light"),
+      object("triage-table", 16, 31, "Triage Table", "Patient records and evacuation priority tags.", "medical", { w: 4, h: 1.5 }),
+      object("roof-garden", 20, 15, "Medicinal Roof Garden", "Difficult terrain; contains useful healing plants.", "object", { w: 6, h: 3 }),
+      rubble("severed-south", 11, 57, 14, 4, "Bridge Wreckage", "Broken planks and dangling safety lines.", { key: 13 }),
+      gm("predator-west-stair", 4, 39, 8, 10, "Predator Breach", "Mist predators rise through the sealed ground stair.", { key: "G1" }),
+      gm("merry-dead-east", 27, 38, 5, 11, "Merry Dead Mortuary Team", "Undead use the corpse door and ash chute.", { key: "G2" }),
+      gm("lukas-cut-team", 11, 54, 14, 7, "Red Lukas Cut Team", "Riders attempt to sever the replacement line during litter transit.", { key: "G3" }),
+      gm("sniper-roof", 6, 4, 24, 5, "Dead Archer Positions", "Merry Dead archers target attendants carrying patients.", { key: "G4" })
+    ]
+  },
+  {
+    id: "archive",
+    tab: "3. Archive",
+    title: "The Ba'al Verzi Archive",
+    kind: "Investigation, negotiation, and heist map",
+    purpose: "A fortified contract repository suspended over record wells. The party reports Severin's failure, bargains with the Red Registrar, discovers the carrier doctrine, and may follow Godfrey into restricted dagger records.",
+    tactical: [
+      "The public route runs from the Black Line vestibule through verification and into the Red Registrar's court.",
+      "Record wells are deep voids crossed by iron galleries; falling risks separation into sealed lower stacks.",
+      "Closed Causes are stored in memory vessels along the western vault. Dagger doctrine is restricted in the eastern vault.",
+      "The Return Roll cannot be issued until a living proxy swears while wearing Severin."
+    ],
+    states: [
+      "Audience: public galleries open, custodians observing through mirrored slits.",
+      "Private search: Godfrey uses the western maintenance bridge toward dagger doctrine.",
+      "Proxy hearing: Writ dais, Registrar desk, and witness rail become active.",
+      "Alarm: iron shutters close bridges and silent bells awaken Archive defenses."
+    ],
+    palette: ["#171d1d", "#494947", "#706757", "#92784c", "#b99c63", "#782e2b"],
+    features: [
+      zone("archive-base", 0, 0, 36, 64, "Archive Foundation", "Black stone platform suspended within a larger unseen repository.", "mist"),
+      zone("public-spine", 14, 7, 8, 53, "Public Processional", "The only route openly granted to returning operatives.", "road"),
+      portal("black-line-gate", 14, 59, 8, 2.5, "Black Line Gate", "Arrival point from the House of Returning Knives.", { key: 1 }),
+      building("verification-house", 8, 50, 20, 9, "Verification House", "Returning parties are disarmed, identified, and compared against active contracts.", { key: 2 }),
+      room("weapon-cleansing", 9, 51, 8, 6, "Weapon Cleansing", "Salt, silver, acid, and numbered weapon racks.", "secure"),
+      room("identity-desk", 18, 51, 9, 6, "Identity Verification", "Writ seals, witness ledgers, and confession screens.", "archive"),
+      object("weapon-rack", 11, 54, "Numbered Weapon Rack", "Weapons surrendered here are returned only by matching seal.", "object", { w: 4, h: 1.2 }),
+      object("seal-press", 23, 54, "Contract Seal Press", "Embosses temporary access writs.", "object", { w: 2, h: 2 }),
+      room("registrar-court", 8, 36, 20, 12, "Court of the Red Registrar", "Failure report, proxy oath, and Return Roll hearing.", "secure", { key: 3 }),
+      object("registrar-desk", 14, 38, "Red Registrar's Desk", "Red leather writing surface fixed over a contract well.", "object", { w: 8, h: 2 }),
+      object("writ-dais", 16.5, 43, "Proxy Dais", "A volunteer must wear Severin and answer from this circle.", "object", { w: 3, h: 3, key: 4 }),
+      object("witness-rail", 10, 45, "Witness Rail", "Current host and companions stand behind this brass rail.", "object", { w: 16, h: 1 }),
+      building("west-stacks", 2, 24, 11, 24, "Hall of Closed Causes", "Memory vessels and plaintiff Causes indexed by target.", { key: 5 }),
+      room("cause-gallery-a", 3, 25, 9, 7, "Cause Gallery A", "Common contracts in sealed black-glass vessels.", "archive"),
+      room("cause-gallery-b", 3, 33, 9, 7, "Cause Gallery B", "Unfinished contracts and disputed Causes.", "archive"),
+      room("cause-gallery-c", 3, 41, 9, 6, "Cause Gallery C", "Ancient Causes requiring two custodians to open.", "secure"),
+      object("memory-vessels", 5, 28, "Memory Vessel Racks", "Each vessel holds the plaintiff's surrendered motive and conviction.", "object", { w: 5, h: 2 }),
+      object("strahd-cause", 6, 36, "Strahd Contract Drawer", "The original Cause and damaged extraction ledger.", "object", { w: 3, h: 2, key: 6 }),
+      building("east-stacks", 23, 24, 11, 24, "Doctrine Stacks", "Assassination procedure, Writ law, and restricted instruments.", { key: 7 }),
+      room("writ-law", 24, 25, 9, 7, "Writ Law", "Proxy precedent, transfer law, and host-discharge procedure.", "archive"),
+      room("execution-doctrine", 24, 33, 9, 7, "Execution Doctrine", "Rules for interrupted, transferred, and inherited balances.", "archive"),
+      room("restricted-index", 24, 41, 9, 6, "Restricted Index", "Index points toward the sealed dagger vault above.", "secure"),
+      object("whole-vessel-ledger", 27, 35, "Whole Vessel Doctrine", "States that a carried balance can be delivered only from a whole vessel.", "object", { w: 3, h: 2, key: 8 }),
+      zone("west-record-well", 3, 9, 10, 13, "Western Record Well", "A six-story shaft of contract drawers and sliding ladders.", "void", { key: 9 }),
+      zone("east-record-well", 23, 9, 10, 13, "Eastern Record Well", "Restricted instrument records descend beyond visible light.", "void", { key: 10 }),
+      bridge("west-gallery-bridge", 8, 18, 10, 2, "Western Iron Gallery", "Narrow grated bridge over the record well.", 0, { key: 11 }),
+      bridge("east-gallery-bridge", 18, 18, 10, 2, "Eastern Iron Gallery", "Primary approach to the dagger vault.", 0, { key: 12 }),
+      bridge("cross-gallery", 13, 14, 10, 1.5, "Cross Gallery", "Exposed bridge watched from mirrored observation slits.", 0),
+      building("cause-vault", 2, 2, 11, 7, "Vault of Unreturned Causes", "High-security storage for Causes whose contracts remain open.", { key: 13 }),
+      room("cause-vault-inner", 3, 3, 9, 5, "Unreturned Cause Vault", "The Strahd plaintiff's Cause may be examined only by Registrar order.", "secure"),
+      building("dagger-vault", 23, 2, 11, 7, "Dagger Doctrine Vault", "Records for soul-severing instruments and incomplete deliveries.", { key: 14 }),
+      room("dagger-vault-inner", 24, 3, 9, 5, "Dagger Procedure", "Contains the carrier and whole-vessel cross-references Godfrey seeks.", "secure"),
+      building("return-chamber", 13, 1, 10, 7, "Return Authorization Chamber", "Creates the Return Roll and reopens the Wachterhaus mirror.", { key: 15 }),
+      portal("archive-mirror", 15, 2, 6, 1.2, "Archive Return Mirror", "Opens only after proxy appointment and Registrar authorization."),
+      object("return-roll-table", 15, 4.5, "Return Roll Table", "Names appear in red ink as travelers are admitted.", "object", { w: 6, h: 2 }),
+      stairs("west-ladder", 4, 18, 2, 4, "Western Sliding Ladder", "Descends to lower Cause galleries."),
+      stairs("east-ladder", 30, 18, 2, 4, "Eastern Sliding Ladder", "Descends toward instrument precedents."),
+      cable("silent-bell-line", 4, 48, 32, 48, "Silent Alarm Line", "Carries vibration to every custodian station without audible sound."),
+      wall("west-shutter", 13, 24, 13, 48, "Western Iron Shutter", "Drops during an alarm, sealing Closed Causes from the court."),
+      wall("east-shutter", 23, 24, 23, 48, "Eastern Iron Shutter", "Drops during an alarm, sealing doctrine stacks."),
+      wall("godfrey-secret", 23, 39, 29, 31, "Godfrey's Hidden Route", "Maintenance seam leading behind the restricted index.", { secret: true, gm: true, key: "G1" }),
+      object("mirror-slit-west", 12, 30, "Observation Slits", "Custodians observe without revealing their faces.", "object", { w: 1, h: 6 }),
+      object("mirror-slit-east", 23, 30, "Observation Slits", "Reflections show observers standing elsewhere.", "object", { w: 1, h: 6 }),
+      rubble("collapsed-index", 27, 12, 4, 5, "Collapsed Instrument Index", "Loose drawers conceal a cross-reference to Tatyana's living contact.", { key: 16 }),
+      gm("custodian-west", 2.5, 23.5, 10, 24, "Cause Custodian Response", "Masked custodians seal vessels and defend the Strahd drawer.", { key: "G2" }),
+      gm("custodian-east", 23.5, 23.5, 10, 24, "Doctrine Custodian Response", "Custodians isolate Godfrey and anyone carrying copied doctrine.", { key: "G3" }),
+      gm("writ-control-zone", 14, 40, 8, 8, "Writ Compulsion Zone", "During the proxy oath, Archive wards strengthen Severin's control.", { key: "G4" }),
+      gm("return-lockdown", 13, 0.5, 10, 8, "Return Chamber Lockdown", "If the bargain fails, shutters isolate the only sanctioned road home.", { key: "G5" })
+    ]
+  }
+];
+
+function svgElement(name, attributes = {}) {
+  const element = document.createElementNS(svgNS, name);
+  for (const [key, value] of Object.entries(attributes)) element.setAttribute(key, value);
+  return element;
+}
+
+function addText(group, feature, x, y, text = feature.name, small = false) {
+  if (feature.hideLabel) return;
+  const label = svgElement("text", { x, y, class: `map-label${small ? " small" : ""}` });
+  label.textContent = text;
+  group.append(label);
+}
+
+function addNumber(group, feature, x, y) {
+  if (feature.key === undefined) return;
+  const circle = svgElement("circle", { cx: x, cy: y, r: .62, class: "object-shape" });
+  const text = svgElement("text", { x, y: y + .03, class: "map-number" });
+  text.textContent = feature.key;
+  group.append(circle, text);
+}
+
+function makeDefs() {
+  const defs = svgElement("defs");
+  defs.innerHTML = `
+    <pattern id="gridPattern" width="1" height="1" patternUnits="userSpaceOnUse">
+      <path d="M 1 0 L 0 0 0 1" fill="none" stroke="#d6ddd4" stroke-width=".045" opacity=".32"/>
+    </pattern>
+    <pattern id="mistPattern" width="4" height="4" patternUnits="userSpaceOnUse">
+      <path d="M-1 1.2 C1 .1 2.8 2.1 5 .8 M-1 3.2 C1.2 2.1 3 4 5 2.8" fill="none" stroke="#b8cbc4" stroke-width=".35" opacity=".24"/>
+    </pattern>
+    <pattern id="cobblePattern" width="2" height="1.2" patternUnits="userSpaceOnUse">
+      <rect width="2" height="1.2" fill="#4b504b"/>
+      <path d="M0 .6 H2 M1 0 V.6 M.45 .6 V1.2 M1.55 .6 V1.2" stroke="#292d2a" stroke-width=".1"/>
+    </pattern>
+    <pattern id="roofPattern" width="1.6" height="1.6" patternUnits="userSpaceOnUse" patternTransform="rotate(12)">
+      <rect width="1.6" height="1.6" fill="#575249"/>
+      <path d="M0 .4 H1.6 M0 1.2 H1.6" stroke="#37342f" stroke-width=".12"/>
+    </pattern>
+    <pattern id="ruinPattern" width="2" height="2" patternUnits="userSpaceOnUse">
+      <rect width="2" height="2" fill="#494a44"/>
+      <path d="M0 0 L2 2 M2 0 L0 2" stroke="#686961" stroke-width=".16"/>
+    </pattern>
+    <pattern id="shelfPattern" width="1.2" height="1.2" patternUnits="userSpaceOnUse">
+      <rect width="1.2" height="1.2" fill="#5d5548"/>
+      <path d="M.2 0 V1.2 M.6 0 V1.2 M1 0 V1.2" stroke="#2b2721" stroke-width=".13"/>
+    </pattern>
+    <pattern id="plankPattern" width="1" height="1" patternUnits="userSpaceOnUse">
+      <rect width="1" height="1" fill="#7c5936"/>
+      <path d="M0 0 V1" stroke="#322216" stroke-width=".12"/>
+    </pattern>
+    <pattern id="hazardPattern" width="1.5" height="1.5" patternUnits="userSpaceOnUse">
+      <rect width="1.5" height="1.5" fill="#562d2b"/>
+      <path d="M-.4 1.5 L1.5 -.4 M.3 1.9 L1.9 .3" stroke="#a4473f" stroke-width=".25"/>
+    </pattern>
+    <linearGradient id="mirrorPattern" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#182322"/><stop offset=".42" stop-color="#77928c"/>
+      <stop offset=".48" stop-color="#243332"/><stop offset=".72" stop-color="#abc0bb"/><stop offset="1" stop-color="#182322"/>
+    </linearGradient>`;
+  return defs;
+}
+
+function rectFor(feature, className) {
+  return svgElement("rect", { x: feature.x, y: feature.y, width: feature.w, height: feature.h, rx: .12, class: className });
+}
+
+function renderFeature(feature) {
+  const group = svgElement("g", { class: `feature${feature.gm ? " gm-only" : ""}`, "data-feature": feature.id, tabindex: "0", role: "button" });
+  const tooltip = svgElement("title");
+  tooltip.textContent = `${feature.name}: ${feature.note}`;
+  group.append(tooltip);
+  let centerX = feature.x ?? ((feature.x1 + feature.x2) / 2);
+  let centerY = feature.y ?? ((feature.y1 + feature.y2) / 2);
+
+  if (feature.type === "zone") {
+    const className = feature.variant === "mist" ? "mist-bank" : feature.variant === "void" ? "void-shape selectable" : feature.variant === "yard" ? "yard selectable" : "road selectable";
+    group.append(rectFor(feature, className));
+    centerX = feature.x + feature.w / 2;
+    centerY = feature.y + feature.h / 2;
+    if (!["mist", "void"].includes(feature.variant)) addText(group, feature, centerX, centerY);
+  } else if (feature.type === "building") {
+    if (feature.ruin) group.classList.add("ruin");
+    group.append(rectFor(feature, "building-shell selectable"));
+    group.append(svgElement("rect", { x: feature.x + .5, y: feature.y + .5, width: Math.max(.1, feature.w - 1), height: Math.max(.1, feature.h - 1), class: "building-inner" }));
+    centerX = feature.x + feature.w / 2;
+    centerY = feature.y + feature.h / 2;
+    addText(group, feature, centerX, feature.y + 1.25, feature.name, feature.w < 8);
+  } else if (feature.type === "room") {
+    group.append(rectFor(feature, `room-shape ${feature.variant} selectable`));
+    centerX = feature.x + feature.w / 2;
+    centerY = feature.y + feature.h / 2;
+    addText(group, feature, centerX, centerY, feature.name, true);
+  } else if (feature.type === "bridge") {
+    centerX = feature.x + feature.w / 2;
+    centerY = feature.y + feature.h / 2;
+    if (feature.angle) group.setAttribute("transform", `rotate(${feature.angle} ${centerX} ${centerY})`);
+    group.append(rectFor(feature, "bridge-shape selectable"));
+    group.append(svgElement("line", { x1: feature.x, y1: feature.y + .18, x2: feature.x + feature.w, y2: feature.y + .18, class: "bridge-rail" }));
+    group.append(svgElement("line", { x1: feature.x, y1: feature.y + feature.h - .18, x2: feature.x + feature.w, y2: feature.y + feature.h - .18, class: "bridge-rail" }));
+    addText(group, feature, centerX, centerY + .25, feature.name, true);
+  } else if (feature.type === "cable") {
+    group.append(svgElement("line", { x1: feature.x1, y1: feature.y1, x2: feature.x2, y2: feature.y2, class: "cable-line selectable" }));
+    centerX = (feature.x1 + feature.x2) / 2;
+    centerY = (feature.y1 + feature.y2) / 2;
+    addText(group, feature, centerX, centerY - .4, feature.name, true);
+  } else if (feature.type === "wall") {
+    group.append(svgElement("line", { x1: feature.x1, y1: feature.y1, x2: feature.x2, y2: feature.y2, class: `wall-line selectable${feature.secret ? " secret" : ""}` }));
+    centerX = (feature.x1 + feature.x2) / 2;
+    centerY = (feature.y1 + feature.y2) / 2;
+  } else if (feature.type === "object") {
+    centerX = feature.x + feature.w / 2;
+    centerY = feature.y + feature.h / 2;
+    group.append(svgElement("rect", { x: feature.x, y: feature.y, width: feature.w, height: feature.h, rx: Math.min(.35, feature.w / 3), class: `object-shape selectable ${feature.kind}` }));
+    if (feature.kind === "medical") {
+      group.append(svgElement("path", { d: `M${centerX - .35} ${centerY}h.7M${centerX} ${centerY - .35}v.7`, stroke: "#742c29", "stroke-width": ".18" }));
+    }
+    addText(group, feature, centerX, feature.y - .25, feature.name, true);
+  } else if (feature.type === "rubble") {
+    centerX = feature.x + feature.w / 2;
+    centerY = feature.y + feature.h / 2;
+    group.append(rectFor(feature, "hazard-shape selectable"));
+    for (let i = 0; i < Math.max(4, Math.floor(feature.w * feature.h / 3)); i += 1) {
+      const cx = feature.x + .35 + ((i * 1.73) % Math.max(.5, feature.w - .7));
+      const cy = feature.y + .35 + ((i * 2.31) % Math.max(.5, feature.h - .7));
+      group.append(svgElement("circle", { cx, cy, r: .18 + (i % 3) * .08, class: "rubble-stone" }));
+    }
+    addText(group, feature, centerX, centerY, feature.name, true);
+  } else if (feature.type === "stairs") {
+    centerX = feature.x + feature.w / 2;
+    centerY = feature.y + feature.h / 2;
+    group.append(rectFor(feature, "stairs-shape selectable"));
+    const count = Math.max(3, Math.floor(feature.h));
+    for (let i = 1; i < count; i += 1) {
+      const y = feature.y + (feature.h * i / count);
+      group.append(svgElement("line", { x1: feature.x, y1: y, x2: feature.x + feature.w, y2: y, class: "stair-tread" }));
+    }
+    addText(group, feature, centerX, centerY, feature.name, true);
+  } else if (feature.type === "portal") {
+    centerX = feature.x + feature.w / 2;
+    centerY = feature.y + feature.h / 2;
+    group.append(rectFor(feature, "portal-shape selectable"));
+    addText(group, feature, centerX, feature.y - .3, feature.name, true);
+  } else if (feature.type === "gm") {
+    centerX = feature.x + feature.w / 2;
+    centerY = feature.y + feature.h / 2;
+    group.append(rectFor(feature, "gm-shape selectable"));
+    addText(group, feature, centerX, centerY, feature.name, true);
+  }
+
+  addNumber(group, feature, feature.x !== undefined ? feature.x + .75 : centerX, feature.y !== undefined ? feature.y + .75 : centerY);
+  group.addEventListener("click", event => {
+    event.stopPropagation();
+    selectFeature(feature.id);
+  });
+  group.addEventListener("keydown", event => {
+    if (event.key === "Enter" || event.key === " ") selectFeature(feature.id);
+  });
+  return group;
+}
+
+function addCoordinates(svg) {
+  const layer = svgElement("g", { class: "grid-layer" });
+  layer.append(svgElement("rect", { x: 0, y: 0, width: 36, height: 64, fill: "url(#gridPattern)" }));
+  for (let x = 5; x < 36; x += 5) {
+    const text = svgElement("text", { x: x + .15, y: .75, class: "coordinate" });
+    text.textContent = x;
+    layer.append(text);
+  }
+  for (let y = 5; y < 64; y += 5) {
+    const text = svgElement("text", { x: .15, y: y + .75, class: "coordinate" });
+    text.textContent = y;
+    layer.append(text);
+  }
+  svg.append(layer);
+}
+
+let activeMapIndex = 0;
+let selectedId = null;
+
+const battleMap = document.querySelector("#battleMap");
+const tabs = document.querySelector("#mapTabs");
+const gridToggle = document.querySelector("#gridToggle");
+const labelToggle = document.querySelector("#labelToggle");
+const gmToggle = document.querySelector("#gmToggle");
+const zoomRange = document.querySelector("#zoomRange");
+
+function selectFeature(id) {
+  selectedId = id;
+  const mapData = maps[activeMapIndex];
+  const feature = mapData.features.find(item => item.id === id);
+  battleMap.querySelectorAll(".feature").forEach(node => node.classList.toggle("selected", node.dataset.feature === id));
+  if (!feature) return;
+
+  const inspector = document.querySelector("#featureInspector");
+  const x = feature.x ?? feature.x1;
+  const y = feature.y ?? feature.y1;
+  const extent = feature.w ? `${feature.w} × ${feature.h} squares` : feature.x2 !== undefined ? `to ${feature.x2}, ${feature.y2}` : "1 square";
+  inspector.innerHTML = `
+    <strong>${feature.key !== undefined ? `${feature.key}. ` : ""}${feature.name}</strong>
+    <p>${feature.note}</p>
+    <dl>
+      <dt>Type</dt><dd>${feature.type}${feature.variant ? ` / ${feature.variant}` : ""}</dd>
+      <dt>Grid</dt><dd>${x}, ${y}</dd>
+      <dt>Extent</dt><dd>${extent}</dd>
+      <dt>Layer</dt><dd>${feature.gm ? "GM overlay" : "Visible terrain"}</dd>
+    </dl>`;
+}
+
+function renderLists(mapData) {
+  const keyed = mapData.features.filter(feature => feature.key !== undefined && !feature.gm);
+  const locationList = document.querySelector("#locationList");
+  locationList.replaceChildren(...keyed.map(feature => {
+    const item = document.createElement("li");
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = `${feature.key}. ${feature.name}`;
+    button.addEventListener("click", () => selectFeature(feature.id));
+    item.append(button);
+    return item;
+  }));
+
+  for (const [selector, values] of [["#tacticalList", mapData.tactical], ["#stateList", mapData.states]]) {
+    const list = document.querySelector(selector);
+    list.replaceChildren(...values.map(value => {
+      const item = document.createElement("li");
+      item.textContent = value;
+      return item;
+    }));
+  }
+}
+
+function renderMap() {
+  const mapData = maps[activeMapIndex];
+  battleMap.replaceChildren();
+  battleMap.append(makeDefs());
+  battleMap.append(svgElement("rect", { x: 0, y: 0, width: 36, height: 64, class: "base" }));
+  for (const feature of mapData.features) battleMap.append(renderFeature(feature));
+  addCoordinates(battleMap);
+
+  battleMap.classList.toggle("show-grid", gridToggle.checked);
+  battleMap.classList.toggle("show-labels", labelToggle.checked);
+  battleMap.classList.toggle("show-gm", gmToggle.checked);
+  battleMap.style.setProperty("--zoom", zoomRange.value / 100);
+  battleMap.setAttribute("aria-label", `${mapData.title}, 36 by 64 square tactical map`);
+
+  document.querySelector("#mapKind").textContent = mapData.kind;
+  document.querySelector("#mapTitle").textContent = mapData.title;
+  document.querySelector("#briefTitle").textContent = mapData.title;
+  document.querySelector("#purposeText").textContent = mapData.purpose;
+  renderLists(mapData);
+
+  const palette = document.querySelector("#palette");
+  palette.replaceChildren(...mapData.palette.map(color => {
+    const swatch = document.createElement("i");
+    swatch.style.background = color;
+    swatch.title = color;
+    return swatch;
+  }));
+
+  document.querySelectorAll(".map-tab").forEach((tab, index) => {
+    tab.classList.toggle("active", index === activeMapIndex);
+    tab.setAttribute("aria-selected", String(index === activeMapIndex));
+  });
+
+  const defaultFeature = mapData.features.find(feature => feature.key !== undefined && !feature.gm);
+  selectFeature(selectedId && mapData.features.some(feature => feature.id === selectedId) ? selectedId : defaultFeature.id);
+}
+
+maps.forEach((mapData, index) => {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "map-tab";
+  button.textContent = mapData.tab;
+  button.setAttribute("role", "tab");
+  button.addEventListener("click", () => {
+    activeMapIndex = index;
+    selectedId = null;
+    renderMap();
+  });
+  tabs.append(button);
+});
+
+gridToggle.addEventListener("change", renderMap);
+labelToggle.addEventListener("change", renderMap);
+gmToggle.addEventListener("change", renderMap);
+zoomRange.addEventListener("input", () => battleMap.style.setProperty("--zoom", zoomRange.value / 100));
+document.querySelector("#printMap").addEventListener("click", () => window.print());
+battleMap.addEventListener("click", () => {
+  selectedId = null;
+  battleMap.querySelectorAll(".feature").forEach(node => node.classList.remove("selected"));
+});
+
+renderMap();
