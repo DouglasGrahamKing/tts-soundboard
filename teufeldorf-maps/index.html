@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Teufeldorf Mirror Road Maps</title>
-  <link rel="stylesheet" href="styles.css?v=2">
+  <link rel="stylesheet" href="styles.css?v=3">
 </head>
 <body>
   <header class="topbar">
@@ -16,6 +16,7 @@
       <label><input id="gridToggle" type="checkbox" checked> Grid</label>
       <label><input id="labelToggle" type="checkbox"> Labels</label>
       <label><input id="gmToggle" type="checkbox"> GM overlays</label>
+      <label><input id="contextToggle" type="checkbox"> Other-level references</label>
       <label class="zoom-control">Zoom <input id="zoomRange" type="range" min="55" max="160" value="85"></label>
       <button id="printMap" type="button">Print map</button>
     </div>
@@ -45,6 +46,7 @@
         <span><i class="legend-chip object"></i>Object</span>
         <span><i class="legend-chip hazard"></i>Hazard</span>
         <span><i class="legend-chip gm"></i>GM overlay</span>
+        <span><i class="legend-chip context"></i>Dashed reference: above / below, not terrain</span>
       </footer>
     </section>
 
@@ -58,6 +60,11 @@
           <strong>Select a feature</strong>
           <p>Click a building, room, bridge, object, or GM overlay on the map.</p>
         </div>
+      </section>
+
+      <section>
+        <h3>What to Draw</h3>
+        <p id="drawingText"></p>
       </section>
 
       <section>
@@ -87,6 +94,6 @@
     </aside>
   </main>
 
-  <script src="app.js?v=2"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>

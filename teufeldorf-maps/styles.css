@@ -54,6 +54,7 @@ main { display: grid; grid-template-columns: minmax(620px, 1fr) minmax(360px, 48
 .legend-chip.object { border-radius: 50%; background: #c6a660; }
 .legend-chip.hazard { background: #7f312f; }
 .legend-chip.gm { border: 2px dashed #d75b54; background: transparent; }
+.legend-chip.context { border: 2px dashed #647d83; background: transparent; }
 
 .brief-panel { align-self: start; padding: 20px; }
 .brief-panel > h2 { margin-bottom: 18px; font-size: 20px; }
@@ -78,6 +79,7 @@ main { display: grid; grid-template-columns: minmax(620px, 1fr) minmax(360px, 48
 .yard { fill: #4f554b; stroke: #777b6c; stroke-width: .12; }
 .building-shell { fill: url(#roofPattern); stroke: #171815; stroke-width: .42; }
 .building-inner { fill: none; stroke: #aaa08b; stroke-width: .12; opacity: .75; }
+.battle-map[data-level="ground"] .building-shell { fill: #625d52; }
 .ruin .building-shell { fill: url(#ruinPattern); stroke-dasharray: .5 .25; }
 .room-shape { fill: #817764; stroke: #282620; stroke-width: .23; }
 .room-shape.secure { fill: #514c48; stroke: #b5975c; }
@@ -100,6 +102,9 @@ main { display: grid; grid-template-columns: minmax(620px, 1fr) minmax(360px, 48
 .portal-shape { fill: url(#mirrorPattern); stroke: #b9d2cf; stroke-width: .28; filter: drop-shadow(0 0 .5px #83bab4); }
 .void-shape { fill: #111617; stroke: #7a7161; stroke-width: .2; }
 .gm-shape { fill: rgba(145,33,29,.25); stroke: #e15b51; stroke-width: .2; stroke-dasharray: .55 .35; }
+.context-shape { fill: none; stroke: #a6c1c6; stroke-width: .14; stroke-dasharray: .5 .35; pointer-events: all; }
+.context-only .map-label { fill: #b8d2d6; }
+.context-only .object-shape { fill: #b8d2d6; }
 .feature { cursor: pointer; }
 .battle-map .feature:focus, .battle-map .feature:focus-visible { outline: none !important; }
 .feature:focus-visible .selectable { stroke: #f4d477; stroke-width: .34; filter: drop-shadow(0 0 .5px #f4d477); }
@@ -112,6 +117,7 @@ main { display: grid; grid-template-columns: minmax(620px, 1fr) minmax(360px, 48
 .battle-map:not(.show-labels) .map-label { display: none; }
 .battle-map:not(.show-grid) .grid-layer { display: none; }
 .battle-map:not(.show-gm) .gm-only { display: none; }
+.battle-map:not(.show-context) .context-only { display: none; }
 
 @media (max-width: 1150px) { main { grid-template-columns: 1fr; } .brief-panel { max-width: none; } }
 @media (max-width: 720px) { .topbar { align-items: flex-start; flex-direction: column; } main { padding: 8px; } .map-viewport { padding: 10px; } .battle-map { width: calc(540px * var(--zoom, .85)); } }

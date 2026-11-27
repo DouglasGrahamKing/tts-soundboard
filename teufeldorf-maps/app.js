@@ -12,15 +12,29 @@ const stairs = (id, x, y, w, h, name, note, options = {}) => ({ id, type: "stair
 const portal = (id, x, y, w, h, name, note, options = {}) => ({ id, type: "portal", x, y, w, h, name, note, ...options });
 const gm = (id, x, y, w, h, name, note, options = {}) => ({ id, type: "gm", x, y, w, h, name, note, gm: true, ...options });
 
+const bellwardConnections = [
+  bridge("bridge-north", 13.5, 9, 10, 2, "North Roof Bridge", "Primary bridge between survivor roofs and Bell Tower.", 0, { key: 11 }),
+  bridge("bridge-east", 24, 22.5, 2, 4, "East Tenement Drop Bridge", "Connects the upper tenement to the market deck; can be raised from the tenement.", 0),
+  bridge("bridge-market-west", 13, 35.25, 2.5, 1.5, "Market West Walk", "Connects the upper workshop to the market deck, not to the ground-level Ash House.", 0),
+  bridge("bridge-market-east", 26, 34, 2, 1.5, "Market East Walk", "Ends on a surviving upper landing in the Counting House ruin.", 0),
+  bridge("bridge-workshop", 12.5, 43, 11, 1.5, "Cablewarden Walk", "Protected upper-level route between workshop and Hospice Line Station.", 0, { key: 12 }),
+  bridge("bridge-return", 24, 48, 2, 4, "Return House Walk", "Runs south from the Hospice Line Station to the upper entrance of the House of Returning Knives; carries evacuation litters.", 0),
+  cable("hospice-line", 27.5, 39, 28, 0, "Severed Hospice Line", "The cable once continued north from the upper station to the isolated Hospice.", { key: 13 }),
+  cable("black-line", 27, 55, 36, 45, "Black Line to the Archive", "Starts at the upper Return House anchor; concealed route restored after the Hospice winch is recovered.", { key: 14 }),
+  cable("west-guide", 6, 18, 5, 46, "Western Guide Cable", "Safety hand line between occupied western upper levels.")
+];
+
 const maps = [
   {
     id: "teufeldorf",
     tab: "1. Bellward Roofs",
     title: "Teufeldorf: Bellward Roofs",
+    level: "upper",
     kind: "Settlement rooftop evacuation map",
+    drawing: "Draw upper-storey interiors, occupied roof decks, stairs and elevated connections. Do not draw ground-floor streets, furnaces, rubble or roofless ruins as upper terrain. Other-level references are optional dashed outlines, not surfaces to stand on.",
     purpose: "The inhabited heart of Teufeldorf, built vertically above streets surrendered to the Mist. Use it for first contact, the Hospice rescue route, the Return Roll evacuation, and Red Lukas's attempt to seize the mirror road.",
     tactical: [
-      "Rooftops and upper floors are the safe movement layer; streets become dangerous after the Deep Bell.",
+      "This is the occupied upper-level plan, including rooms and roof decks, not a second copy of the ground floor.",
       "Wooden bridges provide ordinary movement. Dashed cable lines support clipped travel, baskets, and zip-line movement.",
       "The House of Returning Knives is the party's arrival point and the final evacuation gate.",
       "Red Lukas attacks infrastructure: bell tower, cable winches, bridge anchors, and the mirror approach."
@@ -28,15 +42,15 @@ const maps = [
     states: [
       "Day: market open, occupied roofs lit, all intact bridges usable.",
       "Deep Bell: lower streets fill with Mist; only lantern-coded routes are reliable.",
-      "Evacuation: Return Roll queues occupy the south road and mirror house.",
+      "Evacuation: Return Roll queues use upper platforms and the Return House Walk, not the street below.",
       "Merry Dead assault: enable GM overlays for breach points and cut-line targets."
     ],
     palette: ["#263331", "#575349", "#81745d", "#805936", "#c3a15b", "#8f302d"],
     features: [
       zone("mist-west", 0, 0, 5, 64, "Western Mist", "Buildings beyond this bank appear and disappear between bell strokes.", "mist"),
       zone("mist-east", 32, 0, 4, 64, "Eastern Mist", "The Archive and other districts lie beyond reliable sight.", "mist"),
-      zone("main-street", 14, 0, 8, 64, "The Drowned Street", "A cobbled north-south street used by day and abandoned after the Deep Bell.", "road"),
-      zone("market-square", 9, 25, 18, 13, "Wound Market Square", "Open trading and muster space beneath the roof routes.", "yard"),
+      zone("main-street", 14, 0, 8, 64, "Drowned Street (below)", "Ground-level street; reference only, not upper-level terrain.", "road", { context: "below" }),
+      zone("market-square", 14.5, 25, 12.5, 13, "Market Underway (below)", "Ground-level arcade beneath the market deck; reference only.", "yard", { context: "below" }),
       building("bell-tower", 23, 3, 8, 11, "Bell Tower", "Controls the Deep Bell, route warnings, and district lantern code.", { key: 1 }),
       room("bell-room", 24, 4, 6, 5, "Bell Chamber", "Ropes, signal cards, and the heavy Deep Bell.", "secure"),
       stairs("bell-stairs", 27.5, 9, 2, 4, "Tower Stair", "Steep stair to the roof signal platform."),
@@ -44,46 +58,41 @@ const maps = [
       building("north-roofs", 5, 5, 9, 15, "North Survivor Roofs", "Canvas shelters, rain catchers, and sleeping lofts above abandoned lower floors.", { key: 2 }),
       room("north-loft-a", 6, 6, 7, 5, "Family Loft", "Four households share cooking space and roof access."),
       room("north-loft-b", 6, 12, 7, 6, "Lantern Children's Loft", "Signal paint, spare lantern shutters, and narrow crawl routes."),
+      stairs("upper-north-stair", 11, 16, 1.5, 2, "North Stair Hatch", "Matches the North Roof Stair on the ground plan."),
       building("east-tenement", 20, 16, 11, 8, "East Tenement", "Occupied upper floor with a barricaded Mist-level entrance.", { key: 3 }),
       room("east-common", 21, 17, 9, 5.5, "Common Roof Hall", "Communal meals, witness meetings, and paired-travel assignments."),
+      stairs("upper-east-stair", 28.5, 19, 1.2, 3, "East Stair Hatch", "Matches the East Roof Stair on the ground plan."),
       building("cablewarden", 4.5, 35, 9.5, 12, "Cablewarden Workshop", "Mara Vey's workshop, anchor forge, and emergency rope store.", { key: 4 }),
-      room("forge", 5.5, 36, 4, 5, "Anchor Forge", "Cold forge, hook molds, and repair benches.", "secure"),
+      room("forge", 5.5, 36, 4, 5, "Upper Repair Room", "Hook molds and assembly benches; the working forge and its fire are on the ground floor.", "secure"),
       room("rope-store", 9.8, 36, 3.2, 9.5, "Rope Store", "Coils, harnesses, hooks, and two emergency basket lines.", "ward"),
       object("workshop-winch", 7, 43, "Heavy Winch", "Can tension one severed bridge or haul a litter basket.", "object", { w: 2, h: 2 }),
-      building("wound-market", 9, 26, 18, 11, "The Wound Market", "Covered stalls trade oil, rope, food, witness services, and recovered objects.", { key: 5 }),
-      room("market-canopy", 10, 27, 16, 9, "Market Canopy", "Open-sided roof; difficult terrain when stalls are occupied.", "ward"),
-      object("market-table-1", 12, 29, "Oil and Lantern Stall", "Colored shutters, lamp oil, and wick bundles.", "object", { w: 3, h: 1 }),
-      object("market-table-2", 19, 29, "Rope and Hook Stall", "Harness clips, short safety lines, and grapnels.", "object", { w: 4, h: 1 }),
-      object("market-fire", 17, 34, "Witness Fire", "Public promises are spoken before this communal brazier.", "fire", { w: 1.5, h: 1.5 }),
+      stairs("upper-workshop-stair", 11, 42, 1.5, 3.5, "Workshop Stair Hatch", "Matches the Workshop Roof Stair on the ground plan."),
+      building("wound-market", 14.5, 26, 12.5, 11, "The Wound Market", "Upper trading deck above the ground arcade, separate from the Ash House and workshop.", { key: 5 }),
+      room("market-canopy", 15.25, 27, 11, 9, "Upper Market Deck", "Walkable trading deck under a lightweight canopy; stalls make it difficult terrain.", "ward"),
+      object("market-table-1", 16, 29, "Oil and Lantern Stall", "Colored shutters, lamp oil, and wick bundles.", "object", { w: 2.5, h: 1 }),
+      object("market-table-2", 22, 29, "Rope and Hook Stall", "Harness clips, short safety lines, and grapnels.", "object", { w: 3, h: 1 }),
+      object("market-fire", 19.5, 34, "Witness Fire", "Public promises are spoken before this upper-deck brazier.", "fire", { w: 1.5, h: 1.5 }),
       building("hospice-station", 23, 39, 9, 10, "Hospice Line Station", "Southern anchor for the severed route to the Hospice.", { key: 6 }),
       room("station-platform", 24, 40, 7, 5, "Rescue Platform", "Litter hooks, signal flags, and the empty main cable drum.", "secure"),
       object("empty-drum", 27, 46, "Empty Cable Drum", "The replacement line cannot be cast until the Hospice winch is recovered.", "object", { w: 2, h: 2 }),
+      stairs("upper-station-stair", 29, 45, 1.5, 2.5, "Station Stair Hatch", "Matches the Station Roof Stair on the ground plan."),
       building("return-house", 7, 51, 22, 11, "House of Returning Knives", "Abandoned Ba'al Verzi receiving station and endpoint of the Wachterhaus mirror.", { key: 7 }),
       room("arrival-chamber", 10, 54, 10, 6, "Arrival Chamber", "The restored mirror opens here. Returning companies are recorded in its glass.", "secure"),
       room("inspection-room", 21, 53, 6, 7, "Inspection Room", "Old weapon racks, cleansing basin, and contract-verification seals.", "archive"),
+      stairs("upper-return-stair", 17, 54, 2, 3, "Mirror Chamber Stair", "Matches the stair from the ground-floor operative cells; arrives clear of the mirror."),
       portal("return-mirror", 13, 58, 5, 1.2, "Wachterhaus Mirror", "One-way arrival gate until the Archive accepts failure and issues the Return Roll.", { key: 8 }),
       object("return-bell", 24, 56, "Dead Archive Bell", "Once summoned Archive transport. Its cable has been severed.", "light", { w: 1.2, h: 1.2 }),
-      building("ash-house", 5, 23, 6.5, 9, "Ash House", "Cremation shelter and storage for objects believed to attract the Mist.", { key: 9, ruin: true }),
-      room("ash-pit", 6, 25, 4.5, 5.5, "Ash Pit", "Hot ash, bone hooks, and covered iron bins.", "secure"),
-      object("ash-fire", 7.5, 28, "Cremation Fire", "Bright enough to repel some Mist predators.", "fire", { w: 1.5, h: 1.5 }),
-      building("east-ruin", 27, 25, 5, 11, "Collapsed Counting House", "Unstable shell containing a hidden approach to the market.", { key: 10, ruin: true }),
-      rubble("east-rubble", 27.5, 30, 4, 6, "Counting House Rubble", "Difficult terrain with one crawl passage beneath."),
-      building("southwest-ruin", 5, 48, 7, 4, "Broken Dye House", "Roofless ruin used as an evacuation queue shelter.", { ruin: true }),
-      bridge("bridge-north", 13.5, 9, 10, 2, "North Roof Bridge", "Primary bridge between survivor roofs and Bell Tower.", 0, { key: 11 }),
-      bridge("bridge-east", 24, 22.5, 2, 4, "East Tenement Drop Bridge", "Can be raised from the tenement roof.", 0),
-      bridge("bridge-market-west", 11, 32, 5, 1.5, "Market West Walk", "Low plank route above the Ash House lane.", -8),
-      bridge("bridge-market-east", 21, 35, 6, 1.5, "Market East Walk", "Connects market canopy to the ruined counting house.", 8),
-      bridge("bridge-workshop", 12.5, 43, 11, 1.5, "Cablewarden Walk", "Main protected route between workshop and Hospice Line Station.", 0, { key: 12 }),
-      bridge("bridge-return", 12, 49, 12, 1.5, "Return House Walk", "Final elevated approach used by evacuation litters.", 4),
-      cable("hospice-line", 27.5, 39, 28, 0, "Severed Hospice Line", "The cable once continued north to the isolated Hospice.", { key: 13 }),
-      cable("black-line", 30, 55, 36, 45, "Black Line to the Archive", "Concealed route restored after the Hospice winch is recovered.", { key: 14 }),
-      cable("west-guide", 6, 18, 5, 46, "Western Guide Cable", "Continuous hand line between occupied western roofs."),
+      building("ash-house", 5, 23, 6.5, 9, "Ash House (below)", "Cremation shelter on the ground plan, not a playable upper room.", { key: 9, context: "below" }),
+      building("east-ruin", 27, 25, 5, 11, "Counting House Shell (below)", "Ground-floor shell and rubble; only the small marked upper landing survives.", { key: 10, context: "below" }),
+      room("counting-landing", 27, 33.5, 4, 2.5, "Counting House Upper Landing", "Surviving boarded landing reached by Market East Walk; the rest of the ruin is below.", "ward"),
+      building("southwest-ruin", 5, 47.5, 7, 3, "Broken Dye House (below)", "Roofless ground-level ruin; not an upper evacuation platform.", { context: "below" }),
+      ...bellwardConnections,
       object("lantern-north", 15, 7, "Green Route Lantern", "Green means the North Roof Bridge is safe.", "light"),
       object("lantern-market", 15, 39, "Amber Route Lantern", "Amber means paired travel and clipped lines required.", "light"),
-      object("water-cistern", 22, 29, "Rain Cistern", "Three days of potable water for the Bellward.", "water", { w: 2, h: 2 }),
-      rubble("street-collapse", 15, 18, 6, 5, "Sunken Street", "Collapsed cellar roofs create concealed predator routes."),
+      object("water-cistern", 23, 33, "Rain Cistern", "Upper-deck rain storage, distinct from the covered well in the ground arcade.", "water", { w: 2, h: 2 }),
+      rubble("street-collapse", 15, 18, 4.5, 5, "Street Sinkhole (below)", "Ground-floor key 17: broken street paving over collapsed cellars, not rooftop rubble.", { context: "below" }),
       gm("lukas-entry", 0.5, 15, 5, 8, "Merry Dead Entry", "Red Lukas's riders reach the Bellward through this Mist bank.", { key: "G1" }),
-      gm("predator-nest", 15, 18, 6, 5, "Mist Predator Nest", "Eyeless predators flatten into the sunken street.", { key: "G2" }),
+      gm("predator-nest", 15, 18, 4.5, 5, "Mist Predator Nest Below", "Eyeless predators occupy the ground-level sinkhole, not this upper layer.", { key: "G2", context: "below" }),
       gm("cut-target", 23, 42, 9, 4, "Line-Cutting Objective", "Merry Dead attempt to seize the station and cut the rescue line.", { key: "G3" }),
       gm("bridgehead", 9, 53, 18, 8, "Red Lukas Bridgehead", "If the assault clock fills, Lukas occupies the Return House.", { key: "G4" })
     ]
@@ -92,11 +101,13 @@ const maps = [
     id: "teufeldorf-ground",
     tab: "2. Bellward Ground",
     title: "Teufeldorf: Bellward Ground Floor",
+    level: "ground",
     kind: "Mist-level settlement map",
+    drawing: "Draw streets, ground-floor interiors, furnaces, vats, rubble and stairs. Key 17 is a sinkhole in the street, not a building or roof. Upper bridges and cables appear only as optional dashed references; do not draw them as ground walkways.",
     purpose: "The abandoned streets and lower interiors directly beneath the Bellward roofs. This layer aligns square-for-square with the rooftop map and supports falls, rescue descents, Mist-predator hunts, street barricades, and movement beneath the bridges.",
     tactical: [
-      "Every major building footprint, stair, bridge, and cable aligns with the Bellward Roofs map.",
-      "Dashed cables and wooden spans are overhead; creatures on the ground can pass beneath them unless climbing or falling changes elevation.",
+      "Building footprints and matching stair hatches align square-for-square with the upper-level plan.",
+      "Other-level references show overhead bridges and cables as dashed outlines only; creatures can pass beneath them.",
       "After the Deep Bell, exposed streets and unsealed rooms become lightly obscured by Mist.",
       "Barricaded stairs are the principal transitions to the inhabited roof layer; collapsed cellars create predator routes."
     ],
@@ -111,7 +122,7 @@ const maps = [
       zone("ground-mist-west", 0, 0, 5, 64, "Western Mist", "The street edge dissolves into the Mist beyond the mapped block.", "mist"),
       zone("ground-mist-east", 32, 0, 4, 64, "Eastern Mist", "Collapsed alleys vanish into the Mist toward the Archive district.", "mist"),
       zone("ground-main-street", 14, 0, 8, 64, "The Drowned Street", "Cobbles, open drains, and knee-deep Mist after the Deep Bell.", "road", { key: 1 }),
-      zone("ground-market-square", 9, 25, 18, 13, "Market Underway", "Street-level arcade beneath the Wound Market canopy.", "yard"),
+      zone("ground-market-square", 14.5, 25, 12.5, 13, "Market Underway", "Street-level arcade beneath the upper market deck.", "yard"),
 
       building("ground-bell-tower", 23, 3, 8, 11, "Bell Tower Ground Floor", "Stone base beneath the Deep Bell and its counterweights.", { key: 2 }),
       room("bell-weight-well", 24, 4, 3, 5, "Bell Weight Well", "A deep shaft where the bell counterweight descends.", "secure"),
@@ -139,14 +150,14 @@ const maps = [
       object("crematory-furnace", 7, 25.5, "Crematory Furnace", "Can flood the room with bright fire if fed oil.", "fire", { w: 2.2, h: 1.8 }),
       object("ash-cart", 8.2, 29.5, "Iron Corpse Cart", "Heavy wheeled cover that can block the receiving door.", "object", { w: 1.8, h: 1 }),
 
-      building("ground-market", 9, 26, 18, 11, "Wound Market Ground Arcade", "Shuttered storerooms and a central lane beneath the roof market.", { key: 9 }),
-      room("market-west-store", 10, 27, 5, 4, "Oil Store", "Lamp oil, colored glass, and fire risk.", "secure"),
-      room("market-east-store", 21, 27, 5, 4, "Rope Store", "Damaged harnesses and salvage hooks.", "ward"),
-      room("market-cellar-shop", 10, 32, 5, 4, "Closed Provisioner", "Food stores spoiled except for sealed salt jars.", "ward"),
-      room("market-witness-room", 21, 32, 5, 4, "Old Witness Room", "Soundproof booth used for private promises.", "secure"),
-      zone("market-lane", 15, 27, 6, 9, "Covered Market Lane", "Open passage through the arcade at street level.", "road"),
-      object("market-ground-cart", 16.5, 31, "Abandoned Handcart", "Provides half cover and blocks two squares when overturned.", "object", { w: 3, h: 1.4 }),
-      object("market-ground-well", 18, 34, "Covered Well", "The lid is chained against things climbing from below.", "water", { w: 1.6, h: 1.6 }),
+      building("ground-market", 14.5, 26, 12.5, 11, "Wound Market Ground Arcade", "Separate footprint east of the Ash House and workshop, beneath the upper trading deck.", { key: 9 }),
+      room("market-west-store", 15.25, 27, 3.25, 4, "Oil Store", "Lamp oil, colored glass, and fire risk.", "secure"),
+      room("market-east-store", 23, 27, 3, 4, "Rope Store", "Damaged harnesses and salvage hooks.", "ward"),
+      room("market-cellar-shop", 15.25, 32, 3.25, 4, "Closed Provisioner", "Food stores spoiled except for sealed salt jars.", "ward"),
+      room("market-witness-room", 23, 32, 3, 4, "Old Witness Room", "Soundproof booth used for private promises.", "secure"),
+      zone("market-lane", 19, 27, 3.5, 9, "Covered Market Lane", "Open passage through the arcade at street level.", "road"),
+      object("market-ground-cart", 19.25, 31, "Abandoned Handcart", "Provides half cover and obstructs the lane when overturned.", "object", { w: 2.5, h: 1.4 }),
+      object("market-ground-well", 20, 34, "Covered Well", "Ground-level well; the lid is chained against things climbing from below.", "water", { w: 1.6, h: 1.6 }),
 
       building("ground-east-ruin", 27, 25, 5, 11, "Collapsed Counting House", "Same unstable shell visible from the roof layer.", { key: 10, ruin: true }),
       room("counting-vault", 28, 26, 3, 4, "Counting Vault", "A jammed iron safe and ledgers reduced to pulp.", "secure"),
@@ -166,31 +177,28 @@ const maps = [
       stairs("station-roof-stair", 29, 45, 1.5, 2.5, "Station Roof Stair", "Connects directly to the Rescue Platform.", { key: 14 }),
       object("station-weights", 25, 42, "Cable Counterweights", "Three suspended blocks occupying a vertical shaft.", "object", { w: 2, h: 2 }),
 
-      building("ground-dye-ruin", 5, 48, 7, 4, "Broken Dye House", "Roofless shell with stained vats and a hidden culvert.", { ruin: true }),
-      object("dye-vat", 7, 49, "Black Dye Vat", "Opaque stagnant liquid conceals a drain grate.", "water", { w: 2, h: 1.5 }),
+      building("ground-dye-ruin", 5, 47.5, 7, 3, "Broken Dye House", "Roofless ground-level shell, separate from the Return House; not an upper bridge landing.", { ruin: true }),
+      object("dye-vat", 7, 48.25, "Black Dye Vat", "Opaque stagnant liquid conceals a drain grate.", "water", { w: 2, h: 1.5 }),
 
       building("ground-return-house", 7, 51, 22, 11, "House of Returning Knives Ground Floor", "Decontamination rooms, furnaces, cells, and stairs beneath the mirror chamber.", { key: 15 }),
       room("return-cleansing", 8, 52, 6, 8, "Weapon Cleansing", "Salt troughs, acid basin, and numbered racks.", "secure"),
       room("return-cells", 14.5, 52, 6, 8, "Compromised Operative Cells", "Three barred cells for assassins who returned altered.", "secure"),
       room("return-furnace", 21, 52, 6.5, 4, "Disposal Furnace", "Large enough for clothing, weapons, or a body.", "secure"),
       room("return-records", 21, 56.5, 6.5, 3.5, "Receiving Records", "Rotting report forms and an empty Writ stand.", "archive"),
-      stairs("return-mirror-stair", 17, 57, 2, 3, "Mirror Chamber Stair", "Rises to the Wachterhaus mirror chamber on the roof map.", { key: 16 }),
+      stairs("return-mirror-stair", 17, 54, 2, 3, "Mirror Chamber Stair", "Rises to the Wachterhaus mirror chamber on the upper map, clear of the mirror itself.", { key: 16 }),
       object("cleansing-basin", 10, 55, "Silver Cleansing Basin", "Tarnished basin etched with contract-verification marks.", "water", { w: 2.5, h: 1.5 }),
       object("return-ground-furnace", 23, 53.2, "Disposal Fire", "Dormant but still connected to an oil reservoir.", "fire", { w: 2, h: 1.5 }),
 
-      bridge("overhead-north-bridge", 13.5, 9, 10, 2, "Overhead North Roof Bridge", "Ten feet overhead; matches the roof-layer bridge.", 0),
-      bridge("overhead-east-bridge", 24, 22.5, 2, 4, "Overhead Tenement Bridge", "Passable below; provides cover from attacks above.", 0),
-      bridge("overhead-workshop-bridge", 12.5, 43, 11, 1.5, "Overhead Cablewarden Walk", "Fifteen feet overhead between workshop and station.", 0),
-      bridge("overhead-return-bridge", 12, 49, 12, 1.5, "Overhead Return House Walk", "Evacuation route visible above the street.", 4),
-      cable("overhead-hospice-line", 27.5, 39, 28, 0, "Overhead Severed Hospice Line", "Dangling cable ends can be climbed."),
-      cable("ground-black-line", 30, 55, 36, 45, "Black Line Anchor", "The concealed Archive line leaves from the upper station."),
-      cable("overhead-west-guide", 6, 18, 5, 46, "Overhead Western Guide Cable", "Safety line above the western alley."),
+      ...bellwardConnections.map(feature => ({
+        ...feature, id: `overhead-${feature.id}`, key: undefined, context: "above",
+        name: `Overhead ${feature.name}`, note: `Above this floor; not ground-level terrain. ${feature.note}`
+      })),
 
-      rubble("street-sinkhole", 15, 18, 6, 5, "Sunken Street and Cellar Roofs", "Collapsing slabs connect several lower buildings.", { key: 17 }),
+      rubble("street-sinkhole", 15, 18, 4.5, 5, "Street Sinkhole", "Key 17 is broken street paving over collapsed cellars. It lies west of the East Tenement, not on top of it; there is no building or upper platform here.", { key: 17 }),
       object("street-brazier", 17, 39, "Dead Street Brazier", "Can be relit with one flask of oil.", "fire", { w: 1.5, h: 1.5 }),
       object("drain-grate", 19, 12, "Main Drain Grate", "Bent upward from below; a Small creature can squeeze through.", "water", { w: 1.5, h: 1.5 }),
 
-      gm("ground-predator-nest", 15, 18, 6, 5, "Mist Predator Brood", "Three predators sleep beneath the broken cellar roofs.", { key: "G1" }),
+      gm("ground-predator-nest", 15, 18, 4.5, 5, "Mist Predator Brood", "Three predators sleep beneath the broken cellar roofs.", { key: "G1" }),
       gm("ground-drain-route", 17, 11, 5, 25, "Predator Drain Route", "Predators can move between marked drains without crossing open streets.", { key: "G2" }),
       gm("ground-lukas-street", 14, 38, 8, 18, "Merry Dead Street Advance", "Undead move north from the Return House toward the Hospice Station.", { key: "G3" }),
       gm("ground-anchor-sappers", 9, 39, 18, 7, "Bridge Sapper Zone", "Merry Dead attack the overhead Cablewarden Walk from below.", { key: "G4" }),
@@ -414,7 +422,18 @@ function renderFeature(feature) {
   let centerX = feature.x ?? ((feature.x1 + feature.x2) / 2);
   let centerY = feature.y ?? ((feature.y1 + feature.y2) / 2);
 
-  if (feature.type === "zone") {
+  if (feature.context) {
+    group.classList.add("context-only");
+    if (feature.x1 !== undefined) {
+      group.append(svgElement("line", { x1: feature.x1, y1: feature.y1, x2: feature.x2, y2: feature.y2, class: "context-shape selectable" }));
+    } else {
+      group.append(rectFor(feature, "context-shape selectable"));
+      centerX = feature.x + feature.w / 2;
+      centerY = feature.y + feature.h / 2;
+      if (feature.angle) group.setAttribute("transform", `rotate(${feature.angle} ${centerX} ${centerY})`);
+    }
+    addText(group, feature, centerX, centerY, feature.name, true);
+  } else if (feature.type === "zone") {
     const className = feature.variant === "mist" ? "mist-bank" : feature.variant === "void" ? "void-shape selectable" : feature.variant === "yard" ? "yard selectable" : "road selectable";
     group.append(rectFor(feature, className));
     centerX = feature.x + feature.w / 2;
@@ -437,8 +456,13 @@ function renderFeature(feature) {
     centerY = feature.y + feature.h / 2;
     if (feature.angle) group.setAttribute("transform", `rotate(${feature.angle} ${centerX} ${centerY})`);
     group.append(rectFor(feature, "bridge-shape selectable"));
-    group.append(svgElement("line", { x1: feature.x, y1: feature.y + .18, x2: feature.x + feature.w, y2: feature.y + .18, class: "bridge-rail" }));
-    group.append(svgElement("line", { x1: feature.x, y1: feature.y + feature.h - .18, x2: feature.x + feature.w, y2: feature.y + feature.h - .18, class: "bridge-rail" }));
+    if (feature.h > feature.w) {
+      group.append(svgElement("line", { x1: feature.x + .18, y1: feature.y, x2: feature.x + .18, y2: feature.y + feature.h, class: "bridge-rail" }));
+      group.append(svgElement("line", { x1: feature.x + feature.w - .18, y1: feature.y, x2: feature.x + feature.w - .18, y2: feature.y + feature.h, class: "bridge-rail" }));
+    } else {
+      group.append(svgElement("line", { x1: feature.x, y1: feature.y + .18, x2: feature.x + feature.w, y2: feature.y + .18, class: "bridge-rail" }));
+      group.append(svgElement("line", { x1: feature.x, y1: feature.y + feature.h - .18, x2: feature.x + feature.w, y2: feature.y + feature.h - .18, class: "bridge-rail" }));
+    }
     addText(group, feature, centerX, centerY + .25, feature.name, true);
   } else if (feature.type === "cable") {
     group.append(svgElement("line", { x1: feature.x1, y1: feature.y1, x2: feature.x2, y2: feature.y2, class: "cable-line selectable" }));
@@ -524,6 +548,7 @@ const tabs = document.querySelector("#mapTabs");
 const gridToggle = document.querySelector("#gridToggle");
 const labelToggle = document.querySelector("#labelToggle");
 const gmToggle = document.querySelector("#gmToggle");
+const contextToggle = document.querySelector("#contextToggle");
 const zoomRange = document.querySelector("#zoomRange");
 
 function selectFeature(id) {
@@ -544,12 +569,12 @@ function selectFeature(id) {
       <dt>Type</dt><dd>${feature.type}${feature.variant ? ` / ${feature.variant}` : ""}</dd>
       <dt>Grid</dt><dd>${x}, ${y}</dd>
       <dt>Extent</dt><dd>${extent}</dd>
-      <dt>Layer</dt><dd>${feature.gm ? "GM overlay" : "Visible terrain"}</dd>
+      <dt>Layer</dt><dd>${feature.context ? `Reference ${feature.context} this level; do not draw as terrain` : feature.gm ? "GM overlay" : mapData.level === "ground" ? "Ground-floor terrain" : mapData.level === "upper" ? "Upper-floor / rooftop terrain" : "Visible terrain"}</dd>
     </dl>`;
 }
 
 function renderLists(mapData) {
-  const keyed = mapData.features.filter(feature => feature.key !== undefined && !feature.gm);
+  const keyed = mapData.features.filter(feature => feature.key !== undefined && !feature.gm && (!feature.context || contextToggle.checked));
   const locationList = document.querySelector("#locationList");
   locationList.replaceChildren(...keyed.map(feature => {
     const item = document.createElement("li");
@@ -582,6 +607,9 @@ function renderMap() {
   battleMap.classList.toggle("show-grid", gridToggle.checked);
   battleMap.classList.toggle("show-labels", labelToggle.checked);
   battleMap.classList.toggle("show-gm", gmToggle.checked);
+  battleMap.classList.toggle("show-context", contextToggle.checked);
+  battleMap.dataset.level = mapData.level || "";
+  contextToggle.disabled = !mapData.features.some(feature => feature.context);
   battleMap.style.setProperty("--zoom", zoomRange.value / 100);
   battleMap.setAttribute("aria-label", `${mapData.title}, 36 by 64 square tactical map`);
 
@@ -589,6 +617,7 @@ function renderMap() {
   document.querySelector("#mapTitle").textContent = mapData.title;
   document.querySelector("#briefTitle").textContent = mapData.title;
   document.querySelector("#purposeText").textContent = mapData.purpose;
+  document.querySelector("#drawingText").textContent = mapData.drawing || "Draw the visible terrain on this map. GM overlays are encounter notes, not additional structures.";
   renderLists(mapData);
 
   const palette = document.querySelector("#palette");
@@ -604,8 +633,8 @@ function renderMap() {
     tab.setAttribute("aria-selected", String(index === activeMapIndex));
   });
 
-  const defaultFeature = mapData.features.find(feature => feature.key !== undefined && !feature.gm);
-  selectFeature(selectedId && mapData.features.some(feature => feature.id === selectedId) ? selectedId : defaultFeature.id);
+  const defaultFeature = mapData.features.find(feature => feature.key !== undefined && !feature.gm && (!feature.context || contextToggle.checked));
+  selectFeature(selectedId && mapData.features.some(feature => feature.id === selectedId && (!feature.context || contextToggle.checked)) ? selectedId : defaultFeature.id);
 }
 
 maps.forEach((mapData, index) => {
@@ -625,6 +654,7 @@ maps.forEach((mapData, index) => {
 gridToggle.addEventListener("change", renderMap);
 labelToggle.addEventListener("change", renderMap);
 gmToggle.addEventListener("change", renderMap);
+contextToggle.addEventListener("change", renderMap);
 zoomRange.addEventListener("input", () => battleMap.style.setProperty("--zoom", zoomRange.value / 100));
 document.querySelector("#printMap").addEventListener("click", () => window.print());
 battleMap.addEventListener("click", () => {
