@@ -20,7 +20,7 @@ const bellwardConnections = [
   bridge("bridge-workshop", 12.5, 43, 11, 1.5, "Cablewarden Walk", "Protected upper-level route between workshop and Hospice Line Station.", 0, { key: 12 }),
   bridge("bridge-return", 24, 48, 2, 4, "Return House Walk", "Runs south from the Hospice Line Station to the upper entrance of the House of Returning Knives; carries evacuation litters.", 0),
   cable("hospice-line", 27.5, 39, 28, 0, "Severed Hospice Line", "The cable once continued north from the upper station to the isolated Hospice.", { key: 13 }),
-  cable("black-line", 27, 55, 36, 45, "Black Line to the Archive", "Starts at the upper Return House anchor; concealed route restored after the Hospice winch is recovered.", { key: 14 }),
+  cable("black-line", 27, 55, 36, 45, "Black Line to the Archive", "Starts at the upper Return House anchor. Restore its subterranean foundation and recover the Hospice winch before loading the replacement line.", { key: 14 }),
   cable("west-guide", 6, 18, 5, 46, "Western Guide Cable", "Safety hand line between occupied western upper levels.")
 ];
 
@@ -186,6 +186,7 @@ const maps = [
       room("return-furnace", 21, 52, 6.5, 4, "Disposal Furnace", "Large enough for clothing, weapons, or a body.", "secure"),
       room("return-records", 21, 56.5, 6.5, 3.5, "Receiving Records", "Rotting report forms and an empty Writ stand.", "archive"),
       stairs("return-mirror-stair", 17, 54, 2, 3, "Mirror Chamber Stair", "Rises to the Wachterhaus mirror chamber on the upper map, clear of the mirror itself.", { key: 16 }),
+      stairs("anchor-vault-hatch", 24, 58, 1.5, 2, "Anchor Vault Service Hatch", "Descends 10 feet to the subterranean Anchor Vault. Initially jammed by a fallen brace below; it can be cleared from below or forced from above with tools and time. Once open, this is the short return route.", { key: 18, destination: "subterranean" }),
       object("cleansing-basin", 10, 55, "Silver Cleansing Basin", "Tarnished basin etched with contract-verification marks.", "water", { w: 2.5, h: 1.5 }),
       object("return-ground-furnace", 23, 53.2, "Disposal Fire", "Dormant but still connected to an oil reservoir.", "fire", { w: 2, h: 1.5 }),
 
@@ -194,11 +195,11 @@ const maps = [
         name: `Overhead ${feature.name}`, note: `Above this floor; not ground-level terrain. ${feature.note}`
       })),
 
-      rubble("street-sinkhole", 15, 18, 4.5, 5, "Street Sinkhole", "Key 17 is broken street paving over collapsed cellars. It lies west of the East Tenement, not on top of it; there is no building or upper platform here.", { key: 17 }),
+      zone("street-sinkhole", 15, 18, 4.5, 5, "Street Sinkhole", "Key 17 is a hole through broken street paving, west of the East Tenement, not on top of it. Descend 10 feet by rope or ladder to subterranean key 1; the rubble rim is not a raised platform.", "shaft", { key: 17 }),
       object("street-brazier", 17, 39, "Dead Street Brazier", "Can be relit with one flask of oil.", "fire", { w: 1.5, h: 1.5 }),
       object("drain-grate", 19, 12, "Main Drain Grate", "Bent upward from below; a Small creature can squeeze through.", "water", { w: 1.5, h: 1.5 }),
 
-      gm("ground-predator-nest", 15, 18, 4.5, 5, "Mist Predator Brood", "Three predators sleep beneath the broken cellar roofs.", { key: "G1" }),
+      gm("ground-predator-nest", 15, 18, 4.5, 5, "Mist Predator Brood Below", "The subterranean encounter uses two Breath Hounds in the Broken Cistern and one Hearth Leech in the Anchor Vault. These are this same brood, not three additional street monsters.", { key: "G1" }),
       gm("ground-drain-route", 17, 11, 5, 25, "Predator Drain Route", "Predators can move between marked drains without crossing open streets.", { key: "G2" }),
       gm("ground-lukas-street", 14, 38, 8, 18, "Merry Dead Street Advance", "Undead move north from the Return House toward the Hospice Station.", { key: "G3" }),
       gm("ground-anchor-sappers", 9, 39, 18, 7, "Bridge Sapper Zone", "Merry Dead attack the overhead Cablewarden Walk from below.", { key: "G4" }),
@@ -206,8 +207,78 @@ const maps = [
     ]
   },
   {
+    id: "teufeldorf-subterranean",
+    tab: "3. Bellward Below",
+    title: "Teufeldorf: Bellward Subterranean",
+    level: "subterranean",
+    kind: "Cellar exploration and anchor-repair encounter",
+    drawing: "Draw five cellar rooms and the connecting stone passages, 10 feet below the street, on the same 36 by 64 grid. Dark space outside them is solid earth or masonry, not a walkable floor or open pit. The ladder in key 1 lies directly under ground-floor 17. Other-level references show the street opening and Return House footprint above.",
+    purpose: "Reach the Black Line's buried foundation anchor, clear its predator brood, and secure it before the replacement cable is loaded. The Hospice still holds the heavy winch. These cellars provide no tunnel into the Archive or Hospice.",
+    tactical: [
+      "Ground 17 descends to key 1; follow the passages south through keys 2, 3 and 4 to key 5.",
+      "The passages are 10 feet wide. Rubble and shallow cistern water are marked difficult terrain; other floors are clear.",
+      "The floor is dark except for carried light. Mist obscures only the marked cistern pool and leech drain; it is not magical darkness or blanket concealment.",
+      "The service ladder in key 5 returns to ground-floor key 18. Clearing its fallen brace opens a shorter route for workers and supplies.",
+      "Use the Encounter section for the shared three-creature roster, repair tasks, load-test sequence and failure consequences."
+    ],
+    states: [
+      "Arrival: ground 17 is open; the Return House service hatch is jammed; the anchor is unloaded.",
+      "Disturbance: moving through the cistern rubble or striking metal rouses the two hounds. The leech stays by its drain until approached or drawn out.",
+      "Repair: clear the vault, shore the plinth and secure the iron collar. Completed work remains completed after a failed check.",
+      "Testing: recover the Hospice winch first, then test empty basket, secured cargo and finally a crewed crossing.",
+      "Ready: both repairs and all three load cycles are complete; normal Black Line transport can resume."
+    ],
+    palette: ["#151817", "#4f534d", "#766e62", "#735238", "#b18b4e", "#813531"],
+    encounter: {
+      party: "Six level-8 PCs",
+      lowBudget: 6000,
+      statblocks: "https://homebrewery.naturalcrit.com/share/2GWtc9P8Y7RA",
+      creatures: [
+        { name: "Breath Hound", count: 2, xp: 1100, area: "key 2, Broken Cistern" },
+        { name: "Hearth Leech", count: 1, xp: 2300, area: "key 5, Anchor Vault" }
+      ],
+      sections: [
+        { title: "Briefing", text: "Mara explains that the rooftop winch can pull a cable taut, but the buried anchor must hold the strain. Fresh cracks and an out-of-plumb cable socket identify the problem without a check. She supplies ropes, tools and instructions; bracing stock is in key 3. Securing this foundation does not repair the Hospice route or replace its winch." },
+        { title: "Predator encounter", text: "These three creatures are the brood already marked beneath ground 17, not an extra wave. The two hounds start in key 2; the leech starts in key 5. If they join one fight, count all three together. Use the Teufeldorf Mist Predators statblocks; CRs are estimated and unplaytested. For depleted PCs, remove one hound. Repairs and confined terrain add pressure not represented by monster XP." },
+        { title: "Approach and counterplay", text: "A secured rope or ladder makes the 10-foot entry routine; do not roll separately for every careful descent. Cistern noise alerts the hounds, but slow scouting can reveal their sleeping positions. An unattended heat source can draw the leech away before fighting, not control it during combat. Daylight or a brightly lit Hallow area invokes the statblocks' homebrew Light Aversion; ordinary lanterns do not. The drain is a predator escape, not an undiscovered party route to the Archive." },
+        { title: "Repair 1: shore the plinth", text: "Clear loose stone and install two timber braces from key 3 against sound masonry. With tools and 10 uninterrupted minutes, this succeeds without a roll. If rushed, spend actions on DC 15 Strength (Athletics) checks; two successes complete this task. Each PC can attempt one work check per round. A failed check spends the action but does not erase successes." },
+        { title: "Repair 2: secure the collar", text: "Unload and reseat the iron collar, replace its retaining bolts and tighten the clamps. This follows the shoring task. Tools, spare fittings and 10 uninterrupted minutes complete it without a roll. If rushed, spend actions on DC 15 Strength checks using Smith's Tools; two successes complete it. Mara can do the technical work if the PCs protect her. Do not demand a proficiency nobody has as the only way forward; sound alternative bracing is valid." },
+        { title: "Three load cycles", text: "After both tasks and Hospice winch recovery, Mara signals from above: empty basket, secured cargo, then a crewed crossing. Each cycle takes one round while an observer watches the anchor below; safe completed repairs need no further checks. Stop and unload immediately if fresh movement appears. Do not force testing during combat or put patients aboard an untested line." },
+        { title: "Warning and failure", text: "Loading an unfinished anchor produces a visible shift, falling dust and a loud timber crack. Give the PCs one round to call STOP and unload. If they knowingly continue, a brace falls at the next end of the round: creatures within 10 feet of the plinth make a DC 14 Dexterity saving throw, taking 10 (3d6) Bludgeoning damage on a failure, half on a success. Halt and unload the test; replace the fallen brace before retrying. No automatic basket drop, buried party, dead patient or permanent mission failure." },
+        { title: "Completion and exits", text: "Once the foundation passes all three cycles, the restored Black Line can carry the party to the Archive. Opening the service hatch also gives the Bellward crew a safe work route after the predators are cleared. The cellar contains tools and repair stock, not another missing artifact. All numerical encounter and repair rules here are revised-2024 campaign homebrew, unplaytested." }
+      ]
+    },
+    features: [
+      building("sub-return-house-above", 7, 51, 22, 11, "Return House (above)", "Ground and upper Return House footprint; reference only, not subterranean walls.", { context: "above" }),
+      zone("sub-sinkhole-above", 15, 18, 4.5, 5, "Ground 17 Opening (above)", "The open street hole is 10 feet above this cellar floor.", "yard", { context: "above" }),
+      room("sub-entry-cellar", 14, 17, 6, 8, "Cellar Beneath 17", "Key 1. Street light falls through the opening above. Descend 10 feet by secured rope or ladder; the floor is level and the southern wall has an open breach.", "ward", { key: 1 }),
+      room("sub-broken-cistern", 12, 27, 8, 7, "Broken Cistern", "Key 2. Two Breath Hounds sleep among the broken cistern stones. Rubble and the shallow pool are difficult terrain. Slow scouting can spot them before a loud descent, splashing or metalwork rouses them.", "ward", { key: 2 }),
+      room("sub-cable-store", 14, 38, 9, 7, "Old Cable Store", "Key 3. Dry timber braces, retaining bolts, clamps and hand tools remain. An anchor sketch labels SHORE, SEAT and TEST; it gives the repair procedure without a deciphering check.", "ward", { key: 3 }),
+      room("sub-inspection-gallery", 16, 48, 10, 5, "Inspection Gallery", "Key 4. A safe staging room before the vault. Fresh cracks continue south. A surviving speaking tube lets workers call STOP to the upper Return House platform without shouting a name into the Mist.", "secure", { key: 4 }),
+      room("sub-anchor-vault", 19, 54, 9, 7, "Black Line Anchor Vault", "Key 5. The cable's buried iron anchor sits in cracked masonry. One Hearth Leech shelters by the drain. Shore the plinth, secure the collar, then observe the three load cycles after Hospice winch recovery. The service ladder returns to ground key 18.", "secure", { key: 5 }),
+      zone("sub-passage-1", 16, 24, 2, 4, "Cellar Breach", "Ten-foot-wide opening through broken cellar walls, joining keys 1 and 2.", "passage"),
+      zone("sub-passage-2", 17, 33, 2, 6, "South Drain Walk", "Dry maintenance footing beside a closed drain, joining keys 2 and 3.", "passage"),
+      zone("sub-passage-3", 20, 44, 2, 5, "Store Passage", "Ten-foot-wide service passage between keys 3 and 4.", "passage"),
+      zone("sub-passage-4", 23, 52, 2, 3, "Vault Approach", "Open passage from the inspection gallery into the anchor chamber.", "passage"),
+      stairs("sub-entry-ladder", 16.25, 19, 1.5, 3, "Rope or Ladder Descent", "A 10-foot vertical descent through ground 17. Supply and secure the rope or ladder before crossing; this symbol is the access point, not a second staircase beside the hole."),
+      rubble("sub-cistern-rubble", 12.5, 28, 2, 3, "Broken Cistern Stones", "Difficult terrain; loose stone makes an incautious approach noisy."),
+      zone("sub-cistern-pool", 15, 30, 4, 2, "Shallow Mist Pool", "Two-foot-deep water: difficult terrain. Mist in this marked pool is heavily obscuring; it does not obscure the entire cellar.", "mist"),
+      object("sub-timber-stock", 15, 39, "Brace Timbers", "Enough sound stock for both plinth braces and one replacement after a failed test.", "object", { w: 3, h: 2 }),
+      object("sub-fitting-stock", 20, 39, "Bolts and Clamps", "Retaining bolts, collar clamps, crowbars and Smith's Tools; no purchase or missing-part quest is required.", "object", { w: 2, h: 2 }),
+      object("sub-anchor-sketch", 16, 43, "Anchor Repair Sketch", "Mara's marks match the surviving sketch: shore the masonry, seat the iron collar, then test under gradually increasing load.", "object", { w: 2, h: 1 }),
+      object("sub-speaking-tube", 24, 49, "Speaking Tube", "Connects the gallery to the upper Return House work platform. A clear STOP halts the load test when the crew can hear it.", "object", { w: 1, h: 1 }),
+      object("sub-foundation-anchor", 25, 55, "Foundation Anchor", "Critical objective. This iron collar and stone plinth take the Black Line's strain. The rooftop cable rises above this same position; do not move the Hospice winch here.", "object", { w: 3, h: 3 }),
+      zone("sub-leech-drain", 19, 58, 2, 3, "Leech Drain Mist", "Mist heavily obscures this marked recess. The narrow drain admits a compressing predator but is not a walkable tunnel to either remote location.", "mist"),
+      stairs("sub-service-ladder", 24, 58, 1.5, 2, "Return House Service Ladder", "Rises 10 feet to ground-floor key 18 at the same coordinates. Clear the fallen brace to open the hatch; it is an exit and work shortcut, not the mirror chamber stair.", { destination: "ground" }),
+      gm("sub-hound-one", 12.75, 28, 2, 2, "Breath Hound 1", "One of the two hounds in key 2; use the existing CR 4 draft statblock.", { key: "G1" }),
+      gm("sub-hound-two", 16.5, 31, 2, 2, "Breath Hound 2", "The second hound, not a reinforcement wave. It follows noise toward the cellar breach.", { key: "G2" }),
+      gm("sub-hearth-leech", 20, 58, 2, 2, "Hearth Leech", "The single leech in key 5; use the CR 6 draft statblock. It can retreat into the drain at 40 HP or fewer.", { key: "G3" }),
+      gm("sub-load-warning", 23, 54, 5, 6, "Anchor Test Warning", "If an unfinished anchor is loaded, warn with visible movement and cracking timber. Allow one round to stop and unload before applying the Encounter section's falling-brace hazard.", { key: "G4" })
+    ]
+  },
+  {
     id: "hospice",
-    tab: "3. Hospice",
+    tab: "4. Hospice",
     title: "Hospice of the Three Hundred Wounds",
     kind: "Rescue and siege map",
     purpose: "An isolated neutral hospice whose severed bridge traps patients, healers, and the winch needed to restore the Black Line. The party must hold the complex while litters cross the rebuilt route.",
@@ -279,7 +350,7 @@ const maps = [
   },
   {
     id: "archive",
-    tab: "4. Archive",
+    tab: "5. Archive",
     title: "The Ba'al Verzi Archive",
     kind: "Investigation, negotiation, and heist map",
     purpose: "A fortified contract repository suspended over record wells. The party reports Severin's failure, bargains with the Red Registrar, discovers the carrier doctrine, and may follow Godfrey into restricted dagger records.",
@@ -434,8 +505,13 @@ function renderFeature(feature) {
     }
     addText(group, feature, centerX, centerY, feature.name, true);
   } else if (feature.type === "zone") {
-    const className = feature.variant === "mist" ? "mist-bank" : feature.variant === "void" ? "void-shape selectable" : feature.variant === "yard" ? "yard selectable" : "road selectable";
+    const className = feature.variant === "mist" ? "mist-bank" : feature.variant === "void" ? "void-shape selectable" : feature.variant === "shaft" ? "shaft-shape selectable" : feature.variant === "yard" ? "yard selectable" : feature.variant === "passage" ? "passage selectable" : "road selectable";
     group.append(rectFor(feature, className));
+    if (feature.variant === "passage") {
+      for (const x of [feature.x, feature.x + feature.w]) {
+        group.append(svgElement("line", { x1: x, y1: feature.y, x2: x, y2: feature.y + feature.h, class: "passage-wall" }));
+      }
+    }
     centerX = feature.x + feature.w / 2;
     centerY = feature.y + feature.h / 2;
     if (!["mist", "void"].includes(feature.variant)) addText(group, feature, centerX, centerY);
@@ -569,7 +645,7 @@ function selectFeature(id) {
       <dt>Type</dt><dd>${feature.type}${feature.variant ? ` / ${feature.variant}` : ""}</dd>
       <dt>Grid</dt><dd>${x}, ${y}</dd>
       <dt>Extent</dt><dd>${extent}</dd>
-      <dt>Layer</dt><dd>${feature.context ? `Reference ${feature.context} this level; do not draw as terrain` : feature.gm ? "GM overlay" : mapData.level === "ground" ? "Ground-floor terrain" : mapData.level === "upper" ? "Upper-floor / rooftop terrain" : "Visible terrain"}</dd>
+      <dt>Layer</dt><dd>${feature.context ? `Reference ${feature.context} this level; do not draw as terrain` : feature.gm ? "GM overlay" : mapData.level === "ground" ? "Ground-floor terrain" : mapData.level === "upper" ? "Upper-floor / rooftop terrain" : mapData.level === "subterranean" ? "Subterranean floor, 10 feet below street" : "Visible terrain"}</dd>
     </dl>`;
 }
 
@@ -596,6 +672,36 @@ function renderLists(mapData) {
   }
 }
 
+function renderEncounter(mapData) {
+  const section = document.querySelector("#encounterSection");
+  const brief = document.querySelector("#encounterBrief");
+  section.hidden = !mapData.encounter;
+  brief.replaceChildren();
+  if (!mapData.encounter) return;
+
+  const encounter = mapData.encounter;
+  const xp = encounter.creatures.reduce((total, creature) => total + creature.count * creature.xp, 0);
+  const summary = document.createElement("p");
+  summary.textContent = `${encounter.party}: ${xp.toLocaleString()} monster XP, below the ${encounter.lowBudget.toLocaleString()} Low budget. Revised-2024 homebrew; estimated CRs, unplaytested. No monster-count multiplier.`;
+  const roster = document.createElement("ul");
+  for (const creature of encounter.creatures) {
+    const item = document.createElement("li");
+    item.textContent = `${creature.count} ${creature.name}: ${creature.area}`;
+    roster.append(item);
+  }
+  const statblocks = document.createElement("a");
+  statblocks.href = encounter.statblocks;
+  statblocks.textContent = "Mist Predator Statblocks (Homebrewery)";
+  brief.append(summary, roster, statblocks);
+  for (const entry of encounter.sections) {
+    const title = document.createElement("h4");
+    title.textContent = entry.title;
+    const text = document.createElement("p");
+    text.textContent = entry.text;
+    brief.append(title, text);
+  }
+}
+
 function renderMap() {
   const mapData = maps[activeMapIndex];
   battleMap.replaceChildren();
@@ -619,6 +725,7 @@ function renderMap() {
   document.querySelector("#purposeText").textContent = mapData.purpose;
   document.querySelector("#drawingText").textContent = mapData.drawing || "Draw the visible terrain on this map. GM overlays are encounter notes, not additional structures.";
   renderLists(mapData);
+  renderEncounter(mapData);
 
   const palette = document.querySelector("#palette");
   palette.replaceChildren(...mapData.palette.map(color => {

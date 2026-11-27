@@ -59,6 +59,8 @@ main { display: grid; grid-template-columns: minmax(620px, 1fr) minmax(360px, 48
 .brief-panel { align-self: start; padding: 20px; }
 .brief-panel > h2 { margin-bottom: 18px; font-size: 20px; }
 .brief-panel section { padding: 13px 0; border-top: 1px solid #c1b9a9; }
+.brief-panel h4 { margin: 14px 0 5px; font-size: 12px; }
+.brief-panel a { color: #852f2b; text-decoration: underline; font-size: 11px; }
 .brief-panel p, .brief-panel li { color: #4d4941; font-size: 11px; line-height: 1.5; }
 .brief-panel ul, .brief-panel ol { margin: 0; padding-left: 20px; }
 .brief-panel li + li { margin-top: 5px; }
@@ -74,6 +76,9 @@ main { display: grid; grid-template-columns: minmax(620px, 1fr) minmax(360px, 48
 .palette i { flex: 1; }
 
 .base { fill: #273331; }
+.battle-map[data-level="subterranean"] .base { fill: #151817; }
+.passage { fill: #766e62; stroke: none; }
+.passage-wall { stroke: #282620; stroke-width: .23; pointer-events: none; }
 .mist-bank { fill: url(#mistPattern); opacity: .72; }
 .road { fill: url(#cobblePattern); stroke: #343431; stroke-width: .12; }
 .yard { fill: #4f554b; stroke: #777b6c; stroke-width: .12; }
@@ -101,6 +106,7 @@ main { display: grid; grid-template-columns: minmax(620px, 1fr) minmax(360px, 48
 .rubble-stone { fill: #6c6961; stroke: #262724; stroke-width: .1; }
 .portal-shape { fill: url(#mirrorPattern); stroke: #b9d2cf; stroke-width: .28; filter: drop-shadow(0 0 .5px #83bab4); }
 .void-shape { fill: #111617; stroke: #7a7161; stroke-width: .2; }
+.shaft-shape { fill: #101211; stroke: #999388; stroke-width: .35; stroke-dasharray: .6 .25; }
 .gm-shape { fill: rgba(145,33,29,.25); stroke: #e15b51; stroke-width: .2; stroke-dasharray: .55 .35; }
 .context-shape { fill: none; stroke: #a6c1c6; stroke-width: .14; stroke-dasharray: .5 .35; pointer-events: all; }
 .context-only .map-label { fill: #b8d2d6; }
