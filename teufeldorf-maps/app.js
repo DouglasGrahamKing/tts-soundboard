@@ -20,7 +20,8 @@ const bellwardConnections = [
   bridge("bridge-workshop", 12.5, 43, 11, 1.5, "Cablewarden Walk", "Protected upper-level route between workshop and Hospice Line Station.", 0, { key: 12 }),
   bridge("bridge-return", 24, 48, 2, 4, "Return House Walk", "Runs south from the Hospice Line Station to the upper entrance of the House of Returning Knives; carries evacuation litters.", 0),
   cable("hospice-line", 27.5, 39, 28, 0, "Severed Hospice Line", "The cable once continued north from the upper station to the isolated Hospice.", { key: 13 }),
-  cable("black-line", 27, 55, 36, 45, "Black Line to the Archive", "Starts at the upper Return House anchor. Restore its subterranean foundation and recover the Hospice winch before loading the replacement line.", { key: 14 }),
+  cable("hospice-anchor-tail", 27.5, 39, 27, 55, "Hospice Anchor Tail", "Load-bearing continuation from the Hospice station relay down to its keeper anchor beneath the Return House. This is not a passenger route."),
+  cable("black-line", 28, 53, 36, 45, "Black Line to the Archive", "Separate Archive route with its own Return House mounting. Restore it using the recovered Hospice winch; the cellar keeper anchors the Hospice food route, not this line.", { key: 14 }),
   cable("west-guide", 6, 18, 5, 46, "Western Guide Cable", "Safety hand line between occupied western upper levels.")
 ];
 
@@ -72,7 +73,7 @@ const maps = [
       object("market-table-1", 16, 29, "Oil and Lantern Stall", "Colored shutters, lamp oil, and wick bundles.", "object", { w: 2.5, h: 1 }),
       object("market-table-2", 22, 29, "Rope and Hook Stall", "Harness clips, short safety lines, and grapnels.", "object", { w: 3, h: 1 }),
       object("market-fire", 19.5, 34, "Witness Fire", "Public promises are spoken before this upper-deck brazier.", "fire", { w: 1.5, h: 1.5 }),
-      building("hospice-station", 23, 39, 9, 10, "Hospice Line Station", "Southern anchor for the severed route to the Hospice.", { key: 6 }),
+      building("hospice-station", 23, 39, 9, 10, "Hospice Line Station", "Passenger terminal and relay pulley for the Hospice food route. Its load-bearing tail ends at the cellar keeper beneath the Return House.", { key: 6 }),
       room("station-platform", 24, 40, 7, 5, "Rescue Platform", "Litter hooks, signal flags, and the empty main cable drum.", "secure"),
       object("empty-drum", 27, 46, "Empty Cable Drum", "The replacement line cannot be cast until the Hospice winch is recovered.", "object", { w: 2, h: 2 }),
       stairs("upper-station-stair", 29, 45, 1.5, 2.5, "Station Stair Hatch", "Matches the Station Roof Stair on the ground plan."),
@@ -82,6 +83,7 @@ const maps = [
       stairs("upper-return-stair", 17, 54, 2, 3, "Mirror Chamber Stair", "Matches the stair from the ground-floor operative cells; arrives clear of the mirror."),
       portal("return-mirror", 13, 58, 5, 1.2, "Wachterhaus Mirror", "One-way arrival gate until the Archive accepts failure and issues the Return Roll.", { key: 8 }),
       object("return-bell", 24, 56, "Dead Archive Bell", "Once summoned Archive transport. Its cable has been severed.", "light", { w: 1.2, h: 1.2 }),
+      object("archive-line-anchor", 28, 53, "Separate Archive Mounting", "The Black Line uses this independent mounting, not the broken Hospice keeper in the cellar.", "object", { w: .75, h: 1.5 }),
       building("ash-house", 5, 23, 6.5, 9, "Ash House (below)", "Cremation shelter on the ground plan, not a playable upper room.", { key: 9, context: "below" }),
       building("east-ruin", 27, 25, 5, 11, "Counting House Shell (below)", "Ground-floor shell and rubble; only the small marked upper landing survives.", { key: 10, context: "below" }),
       room("counting-landing", 27, 33.5, 4, 2.5, "Counting House Upper Landing", "Surviving boarded landing reached by Market East Walk; the rest of the ruin is below.", "ward"),
@@ -171,7 +173,7 @@ const maps = [
       object("ground-forge-fire", 7, 38, "Anchor Forge Fire", "Usually banked; can provide a bright refuge.", "fire", { w: 1.5, h: 1.5 }),
       object("anchor-crates", 7, 43, "Anchor Crates", "Dense iron fittings provide half cover.", "object", { w: 3, h: 1.5 }),
 
-      building("ground-hospice-station", 23, 39, 9, 10, "Hospice Station Ground Floor", "Counterweight room beneath the rescue platform.", { key: 13 }),
+      building("ground-hospice-station", 23, 39, 9, 10, "Hospice Station Ground Floor", "Counterweight and relay room beneath the food-route platform. Its cable tail terminates at the Return House cellar keeper.", { key: 13 }),
       room("station-weight-room", 24, 40, 4, 5, "Cable Weight Room", "Suspended stone weights can be released as a trap.", "secure"),
       room("station-shelter", 28.5, 40, 2.5, 5, "Line Crew Shelter", "Four bunks and a sealed signal locker.", "ward"),
       stairs("station-roof-stair", 29, 45, 1.5, 2.5, "Station Roof Stair", "Connects directly to the Rescue Platform.", { key: 14 }),
@@ -213,7 +215,7 @@ const maps = [
     level: "subterranean",
     kind: "Cellar exploration and anchor-repair encounter",
     drawing: "Draw five cellar rooms and the connecting stone passages, 10 feet below the street, on the same 36 by 64 grid. Dark space outside them is solid earth or masonry, not a walkable floor or open pit. The ladder in key 1 lies directly under ground-floor 17. Other-level references show the street opening and Return House footprint above.",
-    purpose: "Reach the Black Line's buried foundation anchor, clear its predator brood, and secure it before the replacement cable is loaded. The Hospice still holds the heavy winch. These cellars provide no tunnel into the Archive or Hospice.",
+    purpose: "Restore the Hospice food route's buried keeper anchor beneath the Return House. Its clerics provide Teufeldorf's daily food; recent Merry Dead attacks have isolated them. Clear the cellar brood, repair the keeper and stop the external anchor-breaking threat so the repair lasts. The Archive Black Line has a separate mounting.",
     tactical: [
       "Ground 17 descends to key 1; follow the passages south through keys 2, 3 and 4 to key 5.",
       "The passages are 10 feet wide. Rubble and shallow cistern water are marked difficult terrain; other floors are clear.",
@@ -226,7 +228,7 @@ const maps = [
       "Disturbance: moving through the cistern rubble or striking metal rouses the two hounds. The leech stays by its drain until approached or drawn out.",
       "Repair: unload and reseat the intact block, replace the destroyed iron keeper beam, and drive its locking keys. Completed work remains completed after a failed check.",
       "Testing: recover the Hospice winch first, then test empty basket, secured cargo and finally a crewed crossing.",
-      "Ready: both repairs and all three load cycles are complete; normal Black Line transport can resume."
+      "Ready: both repairs and all three load cycles are complete; Hospice food and patient transport can resume. The anchor-breaking attacker must also be stopped."
     ],
     palette: ["#151817", "#4f534d", "#766e62", "#735238", "#b18b4e", "#813531"],
     encounter: {
@@ -238,14 +240,15 @@ const maps = [
         { name: "Hearth Leech", count: 1, xp: 2300, area: "key 5, Anchor Vault" }
       ],
       sections: [
-        { title: "Briefing", text: "Mara points out the broken iron keeper, not damaged stone. The sound anchor block sits in permanent guides; a transverse iron beam normally passes through its iron-lined slot into both foundation-pier sockets. That beam captures the block against cable pull. It was destroyed, leaving the block slightly displaced. The repair is a prefitted replacement from key 3, not masonry reconstruction, timber shoring or forging on site. The Hospice winch is still required." },
+        { title: "Briefing", text: "Mara points out the broken iron keeper, not damaged stone. This block anchors the Hospice route: the station is a relay and the cable tail terminates here. The Archive's Black Line has an independent mounting. A transverse iron beam captures the sound block against cable pull; recent Merry Dead force destroyed that keeper. Replace it with the prefitted stock in key 3, not new masonry or timber props. The Hospice winch is still required." },
+        { title: "Food and the second objective", text: "The Hospice clergy create the settlement's staple food and water. Create Food and Water produces 45 pounds of food and 30 gallons of water per casting; uneaten food spoils after 24 hours, so magical food cannot be stockpiled indefinitely. Mundane reserves and the clergy roster are not fixed. Recent Merry Dead attacks deliberately threaten the upper cable routes. Repairing the keeper is only half the rescue: stop the anchor-breaking attacker before it destroys the replacement. The attacker must be a horrifying threat visually unrevealed beyond 15 feet; its final identity and mechanics remain open, not a siege cart." },
         { title: "Predator encounter", text: "These three creatures are the brood already marked beneath ground 17, not an extra wave. The two hounds start in key 2; the leech starts in key 5. If they join one fight, count all three together. Use the Teufeldorf Mist Predators statblocks; CRs are estimated and unplaytested. For depleted PCs, remove one hound. Repairs and confined terrain add pressure not represented by monster XP." },
         { title: "Approach and counterplay", text: "A secured rope or ladder makes the 10-foot entry routine; do not roll separately for every careful descent. Cistern noise alerts the hounds, but slow scouting can reveal their sleeping positions. An unattended heat source can draw the leech away before fighting, not control it during combat. Daylight or a brightly lit Hallow area invokes the statblocks' homebrew Light Aversion; ordinary lanterns do not. The drain is a predator escape, not an undiscovered party route to the Archive." },
         { title: "Repair 1: reseat the block", text: "Unload and secure the cable first. Remove the broken keeper fragments, then use crowbars and the permanent guides to reseat the sound stone block until its slot aligns with both pier sockets. With tools and 5 uninterrupted minutes, this succeeds without a roll. If rushed, spend actions on DC 15 Strength (Athletics) checks; two successes complete this task. Each PC can attempt one work check per round. A failed check spends the action but does not erase successes." },
         { title: "Repair 2: replace the keeper beam", text: "Slide a prefitted iron keeper beam from key 3 through the block's iron-lined slot and fully into both foundation sockets, then drive the removable wedge keys at its ends. This follows reseating. A hammer, crowbar and 5 uninterrupted minutes complete the task without a roll; no stonework or on-site forging is needed. If rushed, spend actions on DC 15 Strength checks using Smith's Tools or other suitable tools; two successes complete it. Mara can direct the work. Do not make an unavailable proficiency the only way forward." },
         { title: "Three load cycles", text: "After both tasks and Hospice winch recovery, Mara signals from above: empty basket, secured cargo, then a crewed crossing. Each cycle takes one round while an observer watches the anchor below; safe completed repairs need no further checks. Stop and unload immediately if fresh movement appears. Do not force testing during combat or put patients aboard an untested line." },
         { title: "Warning and failure", text: "Loading the block without a fully seated and keyed keeper produces a visible shift and a harsh iron clank. Give the PCs one round to call STOP and unload. If they knowingly continue, the block shifts in its guides and throws loose iron at the next end of the round: creatures within 10 feet of the anchor make a DC 14 Dexterity saving throw, taking 10 (3d6) Bludgeoning damage on a failure, half on a success. Halt and unload, then reseat displaced parts before retrying; the sound block and replacement beam remain usable. No automatic basket drop, buried party, dead patient or permanent mission failure." },
-        { title: "Completion and exits", text: "Once the foundation passes all three cycles, the restored Black Line can carry the party to the Archive. Opening the service hatch also gives the Bellward crew a safe work route after the predators are cleared. The cellar contains tools and repair stock, not another missing artifact. All numerical encounter and repair rules here are revised-2024 campaign homebrew, unplaytested." }
+        { title: "Completion and exits", text: "Passing all three cycles restores Hospice food and patient transport, not Archive access. Stopping the anchor-breaking attacker keeps the repair from immediately being destroyed again. The recovered winch can subsequently restore the independent Black Line. Opening the service hatch gives workers a short supply route. The cellar contains tools and repair stock, not another missing artifact. Numerical encounter and repair rules remain unplaytested homebrew; the external attacker is not included in the 4,500 XP cellar roster." }
       ]
     },
     features: [
@@ -255,7 +258,7 @@ const maps = [
       room("sub-broken-cistern", 12, 27, 8, 7, "Broken Cistern", "Key 2. Two Breath Hounds sleep among the broken cistern stones. Rubble and the shallow pool are difficult terrain. Slow scouting can spot them before a loud descent, splashing or metalwork rouses them.", "ward", { key: 2 }),
       room("sub-cable-store", 14, 38, 9, 7, "Old Cable Store", "Key 3. Two prefitted replacement iron keeper beams, wedge keys, crowbars, hammers and hand tools remain. An anchor sketch labels UNLOAD, RESEAT, LOCK and TEST; the procedure needs no deciphering check.", "ward", { key: 3 }),
       room("sub-inspection-gallery", 16, 48, 10, 5, "Inspection Gallery", "Key 4. A safe staging room before the vault. Drag marks and broken iron lead south. A surviving speaking tube lets workers call STOP to the upper Return House platform without shouting a name into the Mist.", "secure", { key: 4 }),
-      room("sub-anchor-vault", 19, 54, 9, 7, "Black Line Anchor Vault", "Key 5. The sound stone anchor block sits in a permanent cradle between intact foundation piers. Its destroyed iron keeper beam must be replaced, not its masonry rebuilt. One Hearth Leech shelters by the drain. Reseat the block, install and key the replacement beam, then observe three load cycles after Hospice winch recovery. The service ladder returns to ground key 18.", "secure", { key: 5 }),
+      room("sub-anchor-vault", 19, 54, 9, 7, "Hospice Anchor Vault", "Key 5. This keeper holds the Hospice food route, not the separate Archive Black Line. The sound stone block sits between intact foundation piers. Replace the iron keeper destroyed by recent Merry Dead force; no stone rebuilding is needed. One Hearth Leech shelters by the drain. Reseat, replace, lock and load-test after Hospice winch recovery. The service ladder returns to ground key 18.", "secure", { key: 5 }),
       zone("sub-passage-1", 16, 24, 2, 4, "Cellar Breach", "Ten-foot-wide opening through broken cellar walls, joining keys 1 and 2.", "passage"),
       zone("sub-passage-2", 17, 33, 2, 6, "South Drain Walk", "Dry maintenance footing beside a closed drain, joining keys 2 and 3.", "passage"),
       zone("sub-passage-3", 20, 44, 2, 5, "Store Passage", "Ten-foot-wide service passage between keys 3 and 4.", "passage"),
@@ -267,7 +270,7 @@ const maps = [
       object("sub-fitting-stock", 20, 39, "Locking Keys and Tools", "Removable iron wedge keys, crowbars, hammers and Smith's Tools; no purchase is required.", "object", { w: 2, h: 2 }),
       object("sub-anchor-sketch", 16, 43, "Anchor Repair Sketch", "Unload the cable; reseat the intact block in its guides; slide the keeper beam through the block and both pier sockets; drive its keys; then test under increasing load.", "object", { w: 2, h: 1 }),
       object("sub-speaking-tube", 24, 49, "Speaking Tube", "Connects the gallery to the upper Return House work platform. A clear STOP halts the load test when the crew can hear it.", "object", { w: 1, h: 1 }),
-      object("sub-foundation-anchor", 25, 55, "Foundation Anchor", "Critical objective. Cable pull passes into the intact stone block, then through its transverse iron keeper beam into the sound foundation sockets. Replace the destroyed keeper and lock both ends; do not rebuild stone or add timber props. The rooftop cable rises above this position; the Hospice winch remains a separate requirement.", "object", { w: 3, h: 3 }),
+      object("sub-foundation-anchor", 25, 55, "Hospice Foundation Anchor", "Critical objective. The Hospice station's load-bearing tail ends here: cable pull passes into the sound block, then through its keeper beam into the foundation sockets. Replace and key the destroyed keeper. Archive access uses a separate mounting. Stop the anchor-breaking attacker as well as repairing its damage.", "object", { w: 3, h: 3 }),
       zone("sub-leech-drain", 19, 58, 2, 3, "Leech Drain Mist", "Mist heavily obscures this marked recess. The narrow drain admits a compressing predator but is not a walkable tunnel to either remote location.", "mist"),
       stairs("sub-service-ladder", 24, 58, 1.5, 2, "Return House Service Ladder", "Rises 10 feet to ground-floor key 18 at the same coordinates. Clear the broken iron fragment to open the hatch; it is an exit and work shortcut, not the mirror chamber stair.", { destination: "ground" }),
       gm("sub-hound-one", 12.75, 28, 2, 2, "Breath Hound 1", "One of the two hounds in key 2; use the existing CR 4 draft statblock.", { key: "G1" }),
@@ -281,10 +284,10 @@ const maps = [
     tab: "4. Hospice",
     title: "Hospice of the Three Hundred Wounds",
     kind: "Rescue and siege map",
-    purpose: "An isolated neutral hospice whose severed bridge traps patients, healers, and the winch needed to restore the Black Line. The party must hold the complex while litters cross the rebuilt route.",
+    purpose: "An isolated neutral hospice whose clergy supply Teufeldorf's daily food and water. Recent Merry Dead attacks broke the food route's keeper anchor. Restore that cellar anchor, rescue the patients and stop the attacker from breaking the repair. The Hospice winch can later restore the independent Archive Black Line.",
     tactical: [
       "The complex is an upper-floor compound surrounding an open treatment courtyard.",
-      "Patients move slowly and require litters, basket lines, or two attendants.",
+      "Patients move slowly and require litters, basket lines, or two attendants. Food baskets also depend on this route; the Hospice clergy are a vital supply service.",
       "The southern Rescue Bridge is the only mass-evacuation route; the western Mercy Cable can move one person at a time.",
       "Merry Dead attack the anchor towers while Mist predators enter through the abandoned ground-floor stairs."
     ],
